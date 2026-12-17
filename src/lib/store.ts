@@ -195,6 +195,17 @@ export function getStore(): Store {
   return store;
 }
 
+/** 연결된 Supabase 프로젝트 ID (주소 https://<ID>.supabase.co 의 앞부분). 어느 프로젝트에 저장되는지 헷갈리지 않게 관리 화면에 보여 준다. */
+export function supabaseProjectRef(): string | undefined {
+  const url = process.env.SUPABASE_URL?.trim();
+  if (!url) return undefined;
+  try {
+    return new URL(url).hostname.split('.')[0];
+  } catch {
+    return undefined;
+  }
+}
+
 export interface StoreStatus {
   kind: Store['kind'];
   ok: boolean;

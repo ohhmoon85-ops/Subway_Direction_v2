@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { requirePageUser } from '@/lib/admin-api';
 import { getLine, getStation } from '@/lib/network';
-import { getStore, storeStatus } from '@/lib/store';
+import { getStore, storeStatus, supabaseProjectRef } from '@/lib/store';
+import { baseUrl } from '@/lib/qr-sign';
 import { SEED_SIGNS } from '@/data/seed-signs';
 import { STATUS_KO } from '@/lib/admin-labels';
 
@@ -9,6 +10,8 @@ import { STATUS_KO } from '@/lib/admin-labels';
 export default async function AdminHome() {
   const user = await requirePageUser();
   const status = await storeStatus();
+  const projectRef = supabaseProjectRef();
+  const qrBase = baseUrl();
   // 저장소 오류여도 화면은 열리게 (시연 표지만 보여 주고 위에 원인 표시)
   const signs = await getStore()
     .listSigns()
@@ -39,6 +42,23 @@ export default async function AdminHome() {
       ) : (
         <p className="small muted">저장소: 이 컴퓨터의 파일(.data/db.json) — 로컬 개발용</p>
       )}
+      {/* 헷갈리지 않게: 어느 Supabase 프로젝트에 저장되는지, QR에 어떤 주소가 들어가는지 */}
+      <dl className="card addr-box small">
+        <div>
+          <dt>Supabase 프로젝트</dt>
+          <dd>
+            <code>{projectRef ?? '연결 안 됨'}</code>
+            {projectRef && <span className="muted"> · https://{projectRef}.supabase.co</span>}
+          </dd>
+        </div>
+        <div>
+          <dt>QR에 들어가는 주소</dt>
+          <dd>
+            <code>{qrBase}</code>
+            <span className="muted"> · 표지 인쇄 전에 확정 (바꾸면 표지를 다시 붙여야 함)</span>
+          </dd>
+        </div>
+      </dl>
       {user.role !== 'viewer' && pending.length > 0 && (
         <div className="card notice">
           <strong>승인 대기 {pending.length}장</strong>

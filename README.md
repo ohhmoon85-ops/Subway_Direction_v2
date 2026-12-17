@@ -9,6 +9,22 @@
 - 화면 언어: 한국어 · 영어 · 일본어 · 중국어(간체·번체) · 스페인어 · 프랑스어 (휴대폰 언어 하나로 표시)
 - 시험용 기둥 표지: 서울역(1·4호선), 시청(1·2호선), 강남(2호선), 충무로(3·4호선), 부산 서면(1·2호선)
 
+## 주소 정리 (헷갈리지 않도록)
+
+v2는 기존 사이트(v1)와 **완전히 별개**로 운영합니다. 비밀키·데이터베이스를 함께 쓰지 않습니다.
+
+| 구분 | v2 (이 저장소) | v1 (기존, 별개) |
+| --- | --- | --- |
+| GitHub | `ohhmoon85-ops/Subway_Direction_v2` | `ohhmoon85-ops/Subway_Direction` |
+| 사이트 · QR에 들어가는 주소 | `https://subwaydirectionv2.vercel.app` | `https://subwaydirection.vercel.app` |
+| 관리자 화면 | `https://subwaydirectionv2.vercel.app/admin` | — |
+| Supabase 프로젝트 | **`Subway_Direction_2`** (`rkutgevpmxhpbzppoetv`) | `Subway_Direction` (`ocmwhegovtakbvgpvvzk`) |
+| `SUPABASE_URL` 에 넣는 값 | `https://rkutgevpmxhpbzppoetv.supabase.co` | — |
+
+- 관리자 화면 맨 위에 **지금 연결된 Supabase 프로젝트 ID**와 **QR에 들어가는 주소**가 표시됩니다. 위 표와 다르면 Vercel 환경 변수를 확인하세요.
+- Supabase 화면의 **API URL**(`…supabase.co/rest/v1/`)에서 끝의 `/rest/v1/`을 뺀 것이 `SUPABASE_URL`입니다.
+- `SUPABASE_URL`과 `SUPABASE_SERVICE_ROLE_KEY`는 반드시 **같은 프로젝트**의 값이어야 합니다.
+
 ## v2에서 바뀐 점 (기획서 2판 10장 "고칠 것" + "아직 확인 못 한 것")
 
 | 구분 | 내용 | 위치 · 시험 |
