@@ -154,7 +154,7 @@ git push -u origin main
 | `SUPABASE_SERVICE_ROLE_KEY` | ①의 service_role 키 | ✅ |
 | `PUBLIC_BASE_URL` | QR에 넣을 주소 (예: `https://dap.example.kr`). 없으면 Vercel 기본 도메인 | 선택 |
 | `KAKAO_REST_API_KEY` | 카카오 디벨로퍼스 REST 키 (주소 검색) | 선택 |
-| `SHOW_DEMO` | `false`면 첫 화면의 시연 표지 목록을 숨김 | 선택 |
+| `SHOW_DEMO` | `true`면 첫 화면에 시험용 표지 목록을 표시 (기본은 숨김, 표지는 QR로 계속 동작) | 선택 |
 
 3. 이후에는 `main`에 push할 때마다 자동으로 시험 → 빌드 → 배포됩니다. GitHub Actions(`.github/workflows/test.yml`)도 push·PR마다 시험을 돌립니다.
 

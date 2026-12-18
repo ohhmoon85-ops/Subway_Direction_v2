@@ -527,10 +527,13 @@ export function GuideApp({
             <div className="sign-title">{withStation(lang, sign.station[lang])}</div>
             {lang !== 'ko' && <div className="ko-sub">{sign.stationKo}</div>}
             <div className="sign-sub">
+              {/* 노선만 (기둥 위치 이름 "계단 아래 기둥"은 표시하지 않음) */}
               {sign.lines.map((l) => (
-                <LineBadge key={l.id} num={badgeText(lang, l)} color={l.color} size="sm" label={l.name[lang]} />
+                <span key={l.id} className="row" style={{ gap: 6 }}>
+                  <LineBadge num={badgeText(lang, l)} color={l.color} size="sm" />
+                  <span>{l.name[lang]}</span>
+                </span>
               ))}
-              <span>{sign.spot[lang]}</span>
             </div>
             <div className="verified">
               <Icon name="check" size={13} stroke={2.25} /> {T('checkSign')}

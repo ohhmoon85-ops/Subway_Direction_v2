@@ -34,7 +34,8 @@ export default async function Home() {
   const c = await cookies();
   const h = await headers();
   const lang: Lang = isLang(c.get('lang')?.value) ? (c.get('lang')!.value as Lang) : pickLang(h.get('accept-language'));
-  const showDemo = process.env.SHOW_DEMO !== 'false';
+  // 시험용 표지 목록은 기본으로 숨김 (SHOW_DEMO=true 일 때만 첫 화면에 표시). 표지 자체는 QR로 계속 동작
+  const showDemo = process.env.SHOW_DEMO === 'true';
   const demos = showDemo ? demoLinks() : null;
   const regionLine = Object.fromEntries(LANGS.map((l) => [l, REGIONS.map((r) => REGION_NAMES[r][l]).join(' · ')])) as Record<Lang, string>;
   return <HomeView initialLang={lang} demos={demos} demoError={showDemo && !demos} regionLine={regionLine} />;
