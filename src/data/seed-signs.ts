@@ -118,15 +118,46 @@ export const SEED_SIGNS: Sign[] = [
       { side: 'right', lineId: 'BUSAN-2', nextStationId: 'busan-jeonpo' },
     ],
   },
-  // 매교 수인분당선: 왼쪽 = 수원시청(청량리 방면), 오른쪽 = 수원(인천 방면) — 수원 환승 시연용
+  /*
+   * 매교 수인분당선 — 개찰구가 둘이고, 기둥을 마주 보는 방향이 서로 반대라 좌우가 뒤바뀐다.
+   * 그래서 개찰구마다 다른 QR(A·B)을 붙이고 각각 등록한다. 앱은 "어느 역"이 아니라 "어느 QR"로 좌우를 정한다.
+   *  A: 1번 출구 쪽 개찰구   왼쪽 = 수원시청(왕십리·선릉 방면), 오른쪽 = 수원(오이도·인천 방면)
+   *  B: 4·5번 출구 쪽 개찰구 왼쪽 = 수원(오이도·인천 방면),   오른쪽 = 수원시청(왕십리·선릉 방면)
+   */
   {
     ...base,
     id: 'MG-SB01-A',
     stationId: 'maegyo',
-    spot: spot({ ko: '수인분당선', en: 'Suin-Bundang Line', ja: '水仁盆唐線', zh: '水仁盆唐线', zhTW: '水仁盆唐線', es: 'Línea Suin-Bundang', fr: 'Ligne Suin-Bundang' }, 'stairs'),
+    spot: {
+      ko: '수인분당선 · 1번 출구 쪽 개찰구 기둥',
+      en: 'Suin-Bundang Line · Pillar by the Exit 1 gates',
+      ja: '水仁盆唐線・1番出口側の改札の柱',
+      zh: '水仁盆唐线·1号出口侧检票口的柱子',
+      'zh-TW': '水仁盆唐線·1號出口側驗票口的柱子',
+      es: 'Línea Suin-Bundang · Pilar junto a los torniquetes de la salida 1',
+      fr: 'Ligne Suin-Bundang · Pilier près des portiques de la sortie 1',
+    },
     mappings: [
       { side: 'left', lineId: 'SUIN-BUNDANG', nextStationId: 'suwon-city-hall' },
       { side: 'right', lineId: 'SUIN-BUNDANG', nextStationId: 'suwon' },
+    ],
+  },
+  {
+    ...base,
+    id: 'MG-SB01-B',
+    stationId: 'maegyo',
+    spot: {
+      ko: '수인분당선 · 4·5번 출구 쪽 개찰구 기둥',
+      en: 'Suin-Bundang Line · Pillar by the Exit 4–5 gates',
+      ja: '水仁盆唐線・4・5番出口側の改札の柱',
+      zh: '水仁盆唐线·4、5号出口侧检票口的柱子',
+      'zh-TW': '水仁盆唐線·4、5號出口側驗票口的柱子',
+      es: 'Línea Suin-Bundang · Pilar junto a los torniquetes de las salidas 4 y 5',
+      fr: 'Ligne Suin-Bundang · Pilier près des portiques des sorties 4 et 5',
+    },
+    mappings: [
+      { side: 'left', lineId: 'SUIN-BUNDANG', nextStationId: 'suwon' },
+      { side: 'right', lineId: 'SUIN-BUNDANG', nextStationId: 'suwon-city-hall' },
     ],
   },
   // 수원 1호선: 왼쪽 = 화서(서울·소요산 방면), 오른쪽 = 세류(신창·서동탄 방면) — 환승역에서 다시 찍는 시연용
