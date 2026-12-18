@@ -10,7 +10,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { GuideView } from '@/lib/guide-view';
-import { trainText, transferVoice } from '@/lib/guide-text';
+import { transferVoice } from '@/lib/guide-text';
 import { QrScanButton } from './QrScan';
 import { t, withStation } from '@/lib/i18n';
 import { saveFix } from '@/lib/location';
@@ -204,10 +204,6 @@ export function RideView({ g, lang, hearing, speakAlerts, onEnd, onPad }: { g: G
             </p>
             <QrScanButton lang={lang} />
           </div>
-          {/* QR이 없는 곳: 방면만 보고 타고 누르는 버튼 (작게) */}
-          <button className="btn block" onClick={nextLeg}>
-            <Icon name="train" /> {T('boardedNext')} · {trainText(nextLegInfo, lang)}
-          </button>
         </>
       )}
 
@@ -230,11 +226,13 @@ export function RideView({ g, lang, hearing, speakAlerts, onEnd, onPad }: { g: G
         </span>
       </div>
 
-      <div className="btns">
-        <button className="btn" onClick={onPad}>
-          <Icon name="pen" size={18} /> {T('writingPad')}
-        </button>
-        <button className="btn" onClick={onEnd}>
+      <div className={hearing ? 'btns' : ''}>
+        {hearing && (
+          <button className="btn" onClick={onPad}>
+            <Icon name="pen" size={18} /> {T('writingPad')}
+          </button>
+        )}
+        <button className={`btn ${hearing ? '' : 'block'}`} onClick={onEnd}>
           {T('endGuide')}
         </button>
       </div>

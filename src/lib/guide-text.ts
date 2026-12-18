@@ -59,10 +59,14 @@ export function resultVoice(g: GuideView, lang: Lang, locationMode: boolean): st
   const first = g.legs[0];
   if (g.sameStation) return t(lang, 'sameStation', { station: withStation(lang, g.dest.name) });
   if (!first) return t(lang, 'noRoute');
-  if (first.side) return t(lang, first.side === 'left' ? 'voiceLeft' : 'voiceRight');
+  // 1호선처럼 행선지가 갈리면 "서동탄행 열차만 타세요"까지 (핵심)
+  const onlyText = first.serviceHint?.length ? t(lang, 'onlyTrains', { names: joinNames(lang, first.serviceHint.map((s) => s.name)) }) : '';
+  // 두 문장 사이에 쉼: 앞 문장이 문장부호로 끝나지 않으면 마침표를 넣는다 ("오른쪽으로 가세요. 서동탄행…")
+  const plus = (base: string) => (onlyText ? `${base}${/[.!?。！？]$/.test(base) ? ' ' : '. '}${onlyText}` : base);
+  if (first.side) return plus(t(lang, first.side === 'left' ? 'voiceLeft' : 'voiceRight'));
   if (!locationMode && g.oppositePlatform) return `${t(lang, 'wrongPlatform')}. ${t(lang, 'goOppositePlatform', { dir: towardsText(first, lang) })}`;
   if (!locationMode && g.moveToLine) return `${t(lang, 'wrongPlatform')}. ${t(lang, 'goToPlatform', { line: first.lineName, dir: towardsText(first, lang) })}`;
-  return trainText(first, lang);
+  return plus(trainText(first, lang));
 }
 
 /**

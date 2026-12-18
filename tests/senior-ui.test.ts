@@ -53,3 +53,16 @@ describe('환승역마다 QR을 다시 찍는 흐름: 매교 → 수원(1호선 
     expect(g.legs[0].side).toBe('left');
   });
 });
+
+describe('1호선 행선지 구분 (서동탄행·신창행)', () => {
+  it('수원 1호선 기둥 → 서동탄: "서동탄행 열차만"', () => {
+    const g = buildGuide(sign('SW-101-A'), stationByKo('서동탄')!.id, SEED_SIGNS, 'ko')!;
+    expect(g.legs[0].side).toBe('right');
+    expect(g.legs[0].serviceHint?.map((s) => s.ko)).toEqual(['서동탄']);
+    expect(resultVoice(g, 'ko', false)).toBe('오른쪽으로 가세요. 서동탄행 열차만 타세요');
+  });
+  it('수원 1호선 기둥 → 병점: 갈라지기 전이라 행선지 구분 없음', () => {
+    const g = buildGuide(sign('SW-101-A'), stationByKo('병점')!.id, SEED_SIGNS, 'ko')!;
+    expect(g.legs[0].serviceHint).toBeUndefined();
+  });
+});

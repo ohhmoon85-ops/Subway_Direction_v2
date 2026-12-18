@@ -1102,6 +1102,12 @@ export function GuideCard({ g, lang, T, locationMode }: { g: GuideView; lang: La
         {T('getOffAt', { station: alight.name })}
         {lang !== 'ko' && <small>{alight.ko}</small>}
       </p>
+      {first.serviceHint && (
+        <p className="go-only">
+          <Icon name="train" size={24} />
+          <span>{T('onlyTrains', { names: joinNames(lang, first.serviceHint.map((s) => s.name)) })}</span>
+        </p>
+      )}
       {second && (
         <p className="go-xfer">
           <LineBadge num={second.num} color={second.color} />
@@ -1121,11 +1127,8 @@ export function GuideCard({ g, lang, T, locationMode }: { g: GuideView; lang: La
           </p>
           <div aria-hidden className="dir-body">
             <p className="face-this">{T('faceThisSign')}</p>
-            <div className={`side-row ${side}`}>
-              <DirArrow side={side} className="arrow-row" />
-              {/* 긴 단어(DROITE, IZQUIERDA)는 카드 밖으로 넘치지 않게 작게 */}
-              <span className={`side-xl ${T(side).length > 7 ? 'xlong' : T(side).length > 4 ? 'long' : ''}`}>{T(side)}</span>
-            </div>
+            {/* 화살표만 크게. "왼쪽/오른쪽" 글자는 화면 낭독(sr-only 문장)과 음성으로만 */}
+            <DirArrow side={side} className="arrow-solo" />
             {getOff}
           </div>
         </section>
@@ -1172,11 +1175,6 @@ export function GuideCard({ g, lang, T, locationMode }: { g: GuideView; lang: La
       {/* 내 위치·노선 고르기: 기둥 QR을 찍으면 좌우를 알려 준다 */}
       {locationMode && <QrScanBox lang={lang} />}
 
-      {first.serviceHint && (
-        <div className="note warn">
-          <Icon name="train" size={18} /> {T('onlyTrains', { names: joinNames(lang, first.serviceHint.map((s) => s.name)) })}
-        </div>
-      )}
       {first.localOnly && (
         <div className="note">
           <Icon name="info" size={18} /> {T('localOnly')}
