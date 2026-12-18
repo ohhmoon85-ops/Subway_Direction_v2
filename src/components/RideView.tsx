@@ -10,6 +10,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { GuideView } from '@/lib/guide-view';
+import { transferVoice } from '@/lib/guide-text';
 import { t, withStation } from '@/lib/i18n';
 import { saveFix } from '@/lib/location';
 import { indexOnRoute, maxReachable, passedStops, type TrackAnchor } from '@/lib/ride-track';
@@ -91,43 +92,25 @@ export function RideView({ g, lang, hearing, speakAlerts, onEnd, onPad }: { g: G
   const alight = leg.stations.at(-1)!;
   const nextLegInfo = g.legs[legIdx + 1];
 
-  // 한 정거장 전 알림 (구간마다 한 번)
+  // 한 정거장 전: 화면만 강조 (진동·소리 없음)
   useEffect(() => {
     if (remaining === 1 && alerted !== legIdx) {
       setAlerted(legIdx);
       setFlash(true);
-      if ('vibrate' in navigator) navigator.vibrate([400, 200, 400, 200, 400]);
-      if (speakAlerts) {
-        const nl = g.legs[legIdx + 1];
-        speak(
-          nl
-            ? `${t(lang, 'getOffNext')} ${t(lang, 'transferAt', { station: alight.name, line: nl.lineName })}.`
-            : `${t(lang, 'getOffNext')} ${t(lang, 'alightAt')}: ${alight.name}.`,
-          lang,
-        );
-      }
       setTimeout(() => setFlash(false), 5000);
     }
-  }, [remaining, alerted, legIdx, speakAlerts, lang, alight.name, g.legs]);
+  }, [remaining, alerted, legIdx]);
 
-  // 환승역·도착역에 도착했을 때 한 번 더 진동 (구간마다 한 번)
-  const arrivedBuzz = useRef(-1);
-  useEffect(() => {
-    if (remaining === 0 && arrivedBuzz.current !== legIdx) {
-      arrivedBuzz.current = legIdx;
-      if ('vibrate' in navigator) navigator.vibrate([800, 300, 800]);
-    }
-  }, [remaining, legIdx]);
-
-  // 도착·환승 지점에서 소리 안내
+  // 환승역에 도착했을 때만 진동 + 짧은 음성 ("정자 환승. 신분당선 신사 방면"). 최종 도착역은 화면으로만.
   const announced = useRef(-1);
   useEffect(() => {
-    if (remaining === 0 && announced.current !== legIdx && speakAlerts) {
-      announced.current = legIdx;
-      const nl = g.legs[legIdx + 1];
-      speak(nl ? t(lang, 'arrivedTransfer', { station: alight.name, line: nl.lineName }) : t(lang, 'arrived', { station: withStation(lang, alight.name) }), lang);
-    }
-  }, [remaining, legIdx, speakAlerts, g.legs, lang, alight.name]);
+    if (remaining !== 0 || announced.current === legIdx || !g.legs[legIdx + 1]) return;
+    announced.current = legIdx;
+    if ('vibrate' in navigator) navigator.vibrate([800, 300, 800]);
+    if (speakAlerts) speak(transferVoice(g, legIdx, lang), lang);
+    setFlash(true);
+    setTimeout(() => setFlash(false), 5000);
+  }, [remaining, legIdx, speakAlerts, g, lang]);
   useEffect(() => () => stopSpeaking(), []);
 
   const nextLeg = () => {

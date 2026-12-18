@@ -47,3 +47,15 @@ export function transferTail(g: GuideView, lang: Lang): string {
   const at = g.legs[0].stations.at(-1)!;
   return ` ${t(lang, 'transferAt', { station: at.name, line: next.lineName })}. ${t(lang, 'finalDestBig', { station: withStation(lang, g.dest.name) })}.`;
 }
+
+/**
+ * 탑승 중 환승역에 도착했을 때 읽는 짧은 문장 — 핵심만: 어디서, 무슨 노선, 어느 방면.
+ * 예: "정자 환승. 신분당선 신사 방면"
+ * legIdx: 방금 끝난 구간 번호. 다음 구간이 없으면(최종 도착) 빈 문자열.
+ */
+export function transferVoice(g: GuideView, legIdx: number, lang: Lang): string {
+  const next = g.legs[legIdx + 1];
+  if (!next) return '';
+  const at = g.legs[legIdx].stations.at(-1)!;
+  return t(lang, 'transferVoice', { station: at.name, line: next.lineName, dir: towardsText(next, lang) });
+}
