@@ -1102,7 +1102,8 @@ export function GuideCard({ g, lang, T, locationMode }: { g: GuideView; lang: La
         {T('getOffAt', { station: alight.name })}
         {lang !== 'ko' && <small>{alight.ko}</small>}
       </p>
-      {first.serviceHint && (
+      {/* QR 없는 화면에서는 큰 글씨가 이미 "○○행 열차만 타세요"이므로 반복하지 않는다 */}
+      {first.serviceHint && !(locationMode && !side) && (
         <p className="go-only">
           <Icon name="train" size={24} />
           <span>{T('onlyTrains', { names: joinNames(lang, first.serviceHint.map((s) => s.name)) })}</span>
@@ -1159,7 +1160,10 @@ export function GuideCard({ g, lang, T, locationMode }: { g: GuideView; lang: La
             <span className="line-tag">
               <LineBadge num={first.num} color={first.color} /> {first.lineName}
             </span>
-            <p className="train-xl">{trainText(first, lang)}</p>
+            {/* 행선지가 갈리면 "○○ 방면 열차" 대신 "○○행 열차만 타세요" 하나로 */}
+            <p className="train-xl">
+              {first.serviceHint ? T('onlyTrains', { names: joinNames(lang, first.serviceHint.map((s) => s.name)) }) : trainText(first, lang)}
+            </p>
             {getOff}
           </div>
         </section>

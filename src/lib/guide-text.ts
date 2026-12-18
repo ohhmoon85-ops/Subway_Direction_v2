@@ -66,7 +66,8 @@ export function resultVoice(g: GuideView, lang: Lang, locationMode: boolean): st
   if (first.side) return plus(t(lang, first.side === 'left' ? 'voiceLeft' : 'voiceRight'));
   if (!locationMode && g.oppositePlatform) return `${t(lang, 'wrongPlatform')}. ${t(lang, 'goOppositePlatform', { dir: towardsText(first, lang) })}`;
   if (!locationMode && g.moveToLine) return `${t(lang, 'wrongPlatform')}. ${t(lang, 'goToPlatform', { line: first.lineName, dir: towardsText(first, lang) })}`;
-  return plus(trainText(first, lang));
+  // QR 없음: 행선지가 갈리면 "○○행 열차만 타세요" 하나로 (방면과 같은 말을 두 번 하지 않게)
+  return onlyText || trainText(first, lang);
 }
 
 /**

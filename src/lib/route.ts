@@ -6,7 +6,7 @@
  */
 import { STATION_COORDS } from '@/data/station-coords';
 import { getLine, getNetwork, isShuttleSegment, linkedStations, loopOrder, segmentOf, terminalsToward, directionCode } from './network';
-import { line1LocalOnly, line1ServiceHint } from './services';
+import { line1LocalOnly, serviceHint } from './services';
 import type { Side, Sign } from './types';
 
 export const TRANSFER_PENALTY = Number(process.env.TRANSFER_PENALTY ?? 5);
@@ -245,10 +245,11 @@ function makeLeg(lineId: string, stations: string[]): Leg {
     if (leg.terminals.includes('yeoncheon') && !stations.includes('soyosan') && board !== 'soyosan') {
       leg.terminals = ['soyosan', ...leg.terminals];
     }
-    const hint = line1ServiceHint(board, next, alight);
-    if (hint) leg.serviceHint = hint;
     if (line1LocalOnly(stations, alight)) leg.localOnly = true;
   }
+  // "○○행 열차만 타세요" — 1호선은 계통표, 그 밖의 노선은 갈래·중간 종착으로
+  const hint = serviceHint(lineId, board, next, alight);
+  if (hint) leg.serviceHint = hint;
   return leg;
 }
 

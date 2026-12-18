@@ -54,8 +54,12 @@ describe('결과 음성: 핵심 한마디', () => {
     const g = buildGuide(sign('SEO-101-A'), 'gangnam', SEED_SIGNS, 'ko')!;
     expect(resultVoice(g, 'ko', false)).toMatch(/^이 승강장이 아닙니다\. 4호선 /);
   });
-  it('QR 없음: "청량리 방면 열차"', () => {
+  it('QR 없음: 중간(죽전)에서 끝나는 열차가 있으면 "청량리행 열차만 타세요" 하나로', () => {
     const g = buildGuide(loc(stationByKo('매교')!.id), 'gangnam', [], 'ko')!;
+    expect(resultVoice(g, 'ko', true)).toBe('청량리행 열차만 타세요');
+  });
+  it('QR 없음: 행선지 구분이 없으면 "○○ 방면 열차"', () => {
+    const g = buildGuide(loc(stationByKo('매교')!.id), stationByKo('수원시청')!.id, [], 'ko')!;
     expect(resultVoice(g, 'ko', true)).toBe('청량리 방면 열차');
   });
 });
