@@ -455,6 +455,33 @@ export function GuideApp({
   const ready = !!sign || (!!origin && !changing);
   const badgeCtx = useMemo(() => ({ meta: badges, lang }), [badges, lang]);
 
+  /** 소리 안내 · 청각 지원 · 큰 글씨 · 고대비 */
+  const settingsChips = (
+    <div className="chips" role="group" aria-label={`${T('soundGuide')} · ${T('hearing')} · ${T('bigText')} · ${T('contrast')}`}>
+      {speechOk.speak && !prefs.hearing && (
+        <button
+          className="chip"
+          aria-pressed={prefs.sound}
+          onClick={() => {
+            if (prefs.sound) stopSpeaking();
+            togglePref('sound');
+          }}
+        >
+          <Icon name="volume" size={15} /> {T('soundGuide')}
+        </button>
+      )}
+      <button className="chip" aria-pressed={prefs.hearing} onClick={() => togglePref('hearing')}>
+        <Icon name="ear" size={15} /> {T('hearing')}
+      </button>
+      <button className="chip" aria-pressed={prefs.big} onClick={() => togglePref('big')}>
+        <Icon name="type" size={15} /> {T('bigText')}
+      </button>
+      <button className="chip" aria-pressed={prefs.hc} onClick={() => togglePref('hc')}>
+        <Icon name="contrast" size={15} /> {T('contrast')}
+      </button>
+    </div>
+  );
+
   return (
     <BadgeCtx.Provider value={badgeCtx}>
     <main className="wrap" lang={lang}>
@@ -468,7 +495,7 @@ export function GuideApp({
             {T('appName')}
           </a>
           {/* 결과·탑승 화면: 설정 줄 대신 소리 켜기/끄기 아이콘 하나 */}
-          {view !== 'home' && speechOk.speak && !prefs.hearing && (
+          {(sign || view !== 'home') && speechOk.speak && !prefs.hearing && (
             <button
               className={`icon-btn ${prefs.sound ? 'on' : ''}`}
               aria-pressed={prefs.sound}
@@ -484,34 +511,13 @@ export function GuideApp({
           )}
           <LangPicker lang={lang} onChange={setLang} />
         </div>
-        <div className="chips" hidden={view !== 'home'} role="group" aria-label={`${T('soundGuide')} · ${T('hearing')} · ${T('bigText')} · ${T('contrast')}`}>
-          {speechOk.speak && !prefs.hearing && (
-            <button
-              className="chip"
-              aria-pressed={prefs.sound}
-              onClick={() => {
-                if (prefs.sound) stopSpeaking();
-                togglePref('sound');
-              }}
-            >
-              <Icon name="volume" size={15} /> {T('soundGuide')}
-            </button>
-          )}
-          <button className="chip" aria-pressed={prefs.hearing} onClick={() => togglePref('hearing')}>
-            <Icon name="ear" size={15} /> {T('hearing')}
-          </button>
-          <button className="chip" aria-pressed={prefs.big} onClick={() => togglePref('big')}>
-            <Icon name="type" size={15} /> {T('bigText')}
-          </button>
-          <button className="chip" aria-pressed={prefs.hc} onClick={() => togglePref('hc')}>
-            <Icon name="contrast" size={15} /> {T('contrast')}
-          </button>
-        </div>
+        {/* 설정 버튼 줄: QR 없이 들어온 첫 화면에서만 위쪽에 (QR로 들어오면 아래 "화면 설정" 안으로) */}
+        {!sign && view === 'home' && settingsChips}
       </header>
 
       {/* S1 출발 위치 */}
       {sign ? (
-        <section className={`card sign-head ${view !== 'home' ? 'compact' : ''}`} aria-label={`${sign.station[lang]} · ${sign.spot[lang]}`}>
+        <section className="card sign-head compact" aria-label={`${sign.station[lang]} · ${sign.spot[lang]}`}>
           {sign.photo ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img className="sign-photo" src={sign.photo} alt="" />
@@ -633,7 +639,7 @@ export function GuideApp({
           results={results}
           elsewhere={elsewhere}
           loading={loading}
-          popular={popular[lang].filter((c) => !region || !c.region || c.region === region)}
+          popular={sign ? [] : popular[lang].filter((c) => !region || !c.region || c.region === region)}
           recent={recent
             .filter((r) => r.lang === lang && (!region || !r.c.region || r.c.region === region))
             .slice(0, 3)
@@ -643,6 +649,14 @@ export function GuideApp({
           canVoice={speechOk.listen}
           onVoice={onVoice}
         />
+      )}
+
+      {/* QR로 들어온 화면: 접근성 설정은 아래에 접어 둔다 */}
+      {sign && view === 'home' && (
+        <details className="settings-box">
+          <summary>{T('displaySettings')}</summary>
+          {settingsChips}
+        </details>
       )}
 
       {view === 'guide' && (

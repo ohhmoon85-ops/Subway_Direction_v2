@@ -512,3 +512,7 @@ textarea.input { padding: 10px 14px; min-height: 80px; }
 .go-only svg { flex: none; }
 /* 관리 화면: 설치 기준 안내 */
 .install-guide { margin: 0; padding-left: 18px; display: grid; gap: 4px; line-height: 1.45; }
+/* QR로 들어온 화면: 아래에 접어 둔 화면 설정 */
+.settings-box { margin-top: 8px; padding: 0 4px; }
+.settings-box > summary { cursor: pointer; color: var(--muted); font-size: 0.88em; font-weight: 600; padding: 8px 0; }
+.settings-box[open] > summary { margin-bottom: 8px; }
