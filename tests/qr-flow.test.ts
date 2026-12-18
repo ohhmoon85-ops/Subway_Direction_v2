@@ -29,13 +29,12 @@ const pillar = (stationId: string, mappings: Sign['mappings']): Sign => ({
 });
 
 describe('F7 다른 노선·반대편 승강장 표지', () => {
-  it('서울역 1호선 기둥에서 강남: "이 승강장이 아닙니다" + 4호선 승강장으로', () => {
+  it('서울역 1호선 기둥에서 강남: "4호선으로 이동하세요" + 4호선 기둥 QR을 찍게', () => {
     const v = buildGuide(seed('SEO-101-A'), 'gangnam', SEED_SIGNS, 'ko')!;
     expect(v.moveToLine?.id).toBe('4');
     expect(v.oppositePlatform).toBeUndefined();
     const s = guideSentence(v, 'ko', false);
-    expect(s).toContain('이 승강장이 아닙니다');
-    expect(s).toContain('4호선');
+    expect(s).toBe('4호선으로 이동하세요. 4호선 타는 곳의 기둥 QR을 찍으세요');
     expect(s).not.toMatch(/왼쪽|오른쪽/);
   });
 
@@ -45,7 +44,7 @@ describe('F7 다른 노선·반대편 승강장 표지', () => {
     expect(v.legs[0].side).toBeUndefined();
     expect(v.oppositePlatform).toBe(true);
     const s = guideSentence(v, 'ko', false);
-    expect(s).toContain('반대편');
+    expect(s).toBe('반대편 승강장으로 이동하세요. 반대편 승강장 기둥의 QR을 찍으세요');
     expect(s).not.toMatch(/왼쪽|오른쪽/);
   });
 

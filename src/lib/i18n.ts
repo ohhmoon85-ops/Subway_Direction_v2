@@ -41,7 +41,7 @@ const ko = {
   onlyTrains: '{names}행 열차만 타세요',
   localOnly: '급행은 이 역에 서지 않을 수 있어요. 일반 열차를 타세요.',
   moveFirst: '먼저 {line} 타는 곳으로 가세요',
-  transferAt: '{station}에서 {line}(으)로 갈아타세요',
+  transferAt: '{station}에서 {line}{ro} 갈아타세요',
   thenSign: "그곳 '{spot}' 표지 기준 {side}",
   finalDest: '도착: {station}',
   transfers: '환승 {n}회',
@@ -91,23 +91,28 @@ const ko = {
   totalLeft: '최종 도착 {station}까지 모두 {n}개 역',
   trackGps: '현재 위치로 확인하고 있어요.',
   trackTime: '위치가 잡히지 않아 시간으로 추정하고 있어요. 실제와 다르면 버튼으로 맞춰 주세요.',
-  arrivedTransfer: '{station}에 도착했어요. {line}(으)로 갈아타세요',
+  arrivedTransfer: '{station}에 도착했어요. {line}{ro} 갈아타세요',
   inputHint: '역 이름을 입력하거나 마이크를 눌러 말하세요',
   otherRegionHit: '{city}의 역이에요. 도시철도는 도시끼리 이어지지 않아 안내할 수 없어요.',
   soundGuide: '소리 안내',
   scanCta: '기둥의 QR코드를 찍으세요',
+  hereIsLine: '여기는 {line} 타는 곳입니다',
+  moveToLineGo: '{line}{ro} 이동하세요',
+  scanThereLine: '{line} 타는 곳의 기둥 QR을 찍으세요',
+  moveOpposite: '반대편 승강장으로 이동하세요',
+  scanThereOpposite: '반대편 승강장 기둥의 QR을 찍으세요',
   displaySettings: '화면 설정 (소리 · 청각 지원 · 큰 글씨 · 고대비)',
   transferVoice: '환승하세요. {line} {dir}',
   voiceLeft: '왼쪽으로 가세요',
   xferShort: '환승',
-  thenTransferTo: '내려서 {line}(으)로 갈아타세요',
+  thenTransferTo: '내려서 {line}{ro} 갈아타세요',
   rescanShort: '갈아타는 곳의 기둥 QR을 다시 찍으세요',
   alightShort: '하차',
   routeDetails: '경로 자세히 보기',
   voiceRight: '오른쪽으로 가세요',
   noQrLink: 'QR코드가 없나요? 역을 직접 고르기',
   transferStation: '환승역',
-  thenTransfer: '{station}에서 {line}(으)로 갈아타세요',
+  thenTransfer: '{station}에서 {line}{ro} 갈아타세요',
   finalDestBig: '최종 도착: {station}',
   stops: '{n}개 역',
   vibrateOff: '이 휴대폰은 진동을 지원하지 않아 화면으로 알려 드려요',
@@ -249,6 +254,11 @@ const en: Messages = {
   otherRegionHit: 'That station is in {city}. City subways are not connected between cities.',
   soundGuide: 'Voice guide',
   scanCta: 'Scan the QR code on the pillar',
+  hereIsLine: 'This is the {line} platform',
+  moveToLineGo: 'Go to the {line}',
+  scanThereLine: 'Scan the pillar QR code at the {line} platform',
+  moveOpposite: 'Go to the opposite platform',
+  scanThereOpposite: 'Scan the pillar QR code on the opposite platform',
   displaySettings: 'Display settings (sound · hearing · large text · contrast)',
   transferVoice: 'Change trains. {line}, {dir}.',
   voiceLeft: 'Go left.',
@@ -399,6 +409,11 @@ const ja: Messages = {
   otherRegionHit: '{city}の駅です。都市鉄道は都市間でつながっていないため案内できません。',
   soundGuide: '音声案内',
   scanCta: '柱のQRコードを読み取ってください',
+  hereIsLine: 'ここは{line}のホームです',
+  moveToLineGo: '{line}へ移動してください',
+  scanThereLine: '{line}のホームの柱のQRコードを読み取ってください',
+  moveOpposite: '反対側のホームへ移動してください',
+  scanThereOpposite: '反対側のホームの柱のQRコードを読み取ってください',
   displaySettings: '画面設定（音声・聴覚サポート・大きな文字・高コントラスト）',
   transferVoice: '乗り換えてください。{line}、{dir}',
   voiceLeft: '左へ進んでください',
@@ -549,6 +564,11 @@ const zh: Messages = {
   otherRegionHit: '这是{city}的车站。各城市地铁互不相通，无法导航。',
   soundGuide: '语音提示',
   scanCta: '请扫描柱子上的二维码',
+  hereIsLine: '这里是{line}站台',
+  moveToLineGo: '请前往{line}',
+  scanThereLine: '到{line}站台后扫描柱子上的二维码',
+  moveOpposite: '请前往对面的站台',
+  scanThereOpposite: '到对面站台后扫描柱子上的二维码',
   displaySettings: '显示设置（声音·听力辅助·大字·高对比度）',
   transferVoice: '请换乘。{line}，{dir}',
   voiceLeft: '请往左走',
@@ -700,6 +720,11 @@ const zhTW: Messages = {
   otherRegionHit: '這是{city}的車站。各城市捷運互不相通，無法導航。',
   soundGuide: '語音提示',
   scanCta: '請掃描柱子上的QR碼',
+  hereIsLine: '這裡是{line}月台',
+  moveToLineGo: '請前往{line}',
+  scanThereLine: '到{line}月台後掃描柱子上的QR碼',
+  moveOpposite: '請前往對面的月台',
+  scanThereOpposite: '到對面月台後掃描柱子上的QR碼',
   displaySettings: '顯示設定（聲音·聽力輔助·大字·高對比）',
   transferVoice: '請轉乘。{line}，{dir}',
   voiceLeft: '請往左走',
@@ -850,6 +875,11 @@ const es: Messages = {
   otherRegionHit: 'Esa estación está en {city}. Los metros de distintas ciudades no están conectados.',
   soundGuide: 'Guía por voz',
   scanCta: 'Escanea el código QR del pilar',
+  hereIsLine: 'Este es el andén de la {line}',
+  moveToLineGo: 'Ve a la {line}',
+  scanThereLine: 'Escanea el QR del pilar en el andén de la {line}',
+  moveOpposite: 'Ve al andén opuesto',
+  scanThereOpposite: 'Escanea el QR del pilar en el andén opuesto',
   displaySettings: 'Ajustes de pantalla (sonido · audición · letra grande · contraste)',
   transferVoice: 'Haga transbordo. {line}, {dir}.',
   voiceLeft: 'Vaya a la izquierda.',
@@ -1000,6 +1030,11 @@ const fr: Messages = {
   otherRegionHit: 'Cette station est à {city}. Les métros des différentes villes ne sont pas reliés.',
   soundGuide: 'Guidage vocal',
   scanCta: 'Scannez le QR code du pilier',
+  hereIsLine: 'Ici, c’est le quai de la {line}',
+  moveToLineGo: 'Allez à la {line}',
+  scanThereLine: 'Scannez le QR du pilier sur le quai de la {line}',
+  moveOpposite: 'Allez sur le quai opposé',
+  scanThereOpposite: 'Scannez le QR du pilier sur le quai opposé',
   displaySettings: 'Réglages d’affichage (son · audition · grand texte · contraste)',
   transferVoice: 'Changez de ligne. {line}, {dir}.',
   voiceLeft: 'Allez à gauche.',
@@ -1114,7 +1149,18 @@ const ONE: Partial<Record<Lang, Partial<Record<MessageKey, string>>>> = {
   },
 };
 
+/** 한국어 조사: 받침이 있으면(ㄹ 제외) "으로", 없으면 "로" — "1호선으로", "공항철도로" */
+export function roJosa(word: string): string {
+  const w = word.trim();
+  const c = w.charCodeAt(w.length - 1) - 0xac00;
+  if (c < 0 || c > 11171) return '로';
+  const jong = c % 28;
+  return jong === 0 || jong === 8 ? '로' : '으로';
+}
+
 export function t(lang: Lang, key: MessageKey, vars: Record<string, string | number> = {}): string {
+  // {ro}: {line} 뒤의 조사 (한국어). 따로 주지 않으면 자동으로
+  if (vars.line !== undefined && vars.ro === undefined) vars = { ...vars, ro: roJosa(String(vars.line)) };
   // "1번째 역"은 "다음 역"으로 (기획서 10장 고칠 점 2)
   if (key === 'nth' && Number(vars.n) === 1) return t(lang, 'nthNext');
   const one = Number(vars.n) === 1 ? ONE[lang]?.[key] : undefined;

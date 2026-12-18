@@ -2,7 +2,9 @@
  * 결과 화면의 문장 (화면 낭독·소리 안내·큰 카드 문구). 화면 컴포넌트와 분리해 시험할 수 있게 둔다.
  */
 import type { GuideView, LegView } from './guide-view';
-import { joinNames, t, withStation } from './i18n';
+import { joinNames, roJosa, t, withStation } from './i18n';
+
+export { roJosa };
 import type { Lang } from './types';
 
 /** "○○ 방면". 순환선(2호선)은 헷갈리는 내선·외선 대신 그 구간에서 내릴 역 방면으로 */
@@ -32,21 +34,38 @@ export function guideSentence(g: GuideView, lang: Lang, locationMode: boolean): 
   // 환승이 있으면 첫 구간에서 내리는 역은 환승역 — 목적지로 오해하지 않게 갈아탈 노선과 최종 도착역을 붙인다
   const then = transferTail(g, lang);
   if (first.side) return t(lang, 'sentence', { side: t(lang, first.side), nth, station: alight.name }) + then;
-  if (!locationMode && g.oppositePlatform) {
-    return `${t(lang, 'wrongPlatform')}. ${t(lang, 'goOppositePlatform', { dir: towardsText(first, lang) })}. ${t(lang, 'getOffNth', { nth })}, ${alight.name}.${then}`;
-  }
-  if (!locationMode && g.moveToLine) {
-    return `${t(lang, 'wrongPlatform')}. ${t(lang, 'goToPlatform', { line: first.lineName, dir: towardsText(first, lang) })}. ${t(lang, 'getOffNth', { nth })}, ${alight.name}.${then}`;
-  }
+  const move = moveInstruction(g, lang, locationMode);
+  if (move) return joinSentences(move.go, move.scan);
   return `${trainText(first, lang)}. ${t(lang, 'getOffNth', { nth })}. ${alight.name}.${then}`;
 }
 
-/** " 정자에서 신분당선(으)로 갈아타세요. 최종 도착: 강남역." (환승 없으면 빈 문자열) */
+/** " 정자에서 신분당선으로 갈아타세요. 최종 도착: 강남역." (환승 없으면 빈 문자열) */
 export function transferTail(g: GuideView, lang: Lang): string {
   const next = g.legs[1];
   if (!next) return '';
   const at = g.legs[0].stations.at(-1)!;
   return ` ${t(lang, 'transferAt', { station: at.name, line: next.lineName })}. ${t(lang, 'finalDestBig', { station: withStation(lang, g.dest.name) })}.`;
+}
+
+
+/** 앞 문장이 문장부호로 끝나지 않으면 마침표를 넣어 잇는다 */
+function joinSentences(...parts: string[]): string {
+  return parts.filter(Boolean).reduce((a, b) => (a ? `${a}${/[.!?。！？]$/.test(a) ? ' ' : '. '}${b}` : b), '');
+}
+
+/**
+ * 기둥 QR의 노선(또는 승강장)에서는 탈 수 없을 때: 화살표 대신 "○호선으로 이동하세요" + "그곳 기둥 QR을 찍으세요".
+ * 이동한 곳에서 QR을 찍으면 입력했던 목적지로 바로 좌·우를 안내한다. 해당 없으면 null.
+ */
+export function moveInstruction(g: GuideView, lang: Lang, locationMode: boolean): { go: string; scan: string } | null {
+  const first = g.legs[0];
+  if (locationMode || !first || first.side || g.sameStation) return null;
+  if (g.moveToLine) {
+    const line = g.moveToLine.name;
+    return { go: t(lang, 'moveToLineGo', { line, ro: roJosa(line) }), scan: t(lang, 'scanThereLine', { line }) };
+  }
+  if (g.oppositePlatform) return { go: t(lang, 'moveOpposite'), scan: t(lang, 'scanThereOpposite') };
+  return null;
 }
 
 /**
@@ -64,8 +83,8 @@ export function resultVoice(g: GuideView, lang: Lang, locationMode: boolean): st
   // 두 문장 사이에 쉼: 앞 문장이 문장부호로 끝나지 않으면 마침표를 넣는다 ("오른쪽으로 가세요. 서동탄행…")
   const plus = (base: string) => (onlyText ? `${base}${/[.!?。！？]$/.test(base) ? ' ' : '. '}${onlyText}` : base);
   if (first.side) return plus(t(lang, first.side === 'left' ? 'voiceLeft' : 'voiceRight'));
-  if (!locationMode && g.oppositePlatform) return `${t(lang, 'wrongPlatform')}. ${t(lang, 'goOppositePlatform', { dir: towardsText(first, lang) })}`;
-  if (!locationMode && g.moveToLine) return `${t(lang, 'wrongPlatform')}. ${t(lang, 'goToPlatform', { line: first.lineName, dir: towardsText(first, lang) })}`;
+  const move = moveInstruction(g, lang, locationMode);
+  if (move) return joinSentences(move.go, move.scan);
   // QR 없음: 행선지가 갈리면 "○○행 열차만 타세요" 하나로 (방면과 같은 말을 두 번 하지 않게)
   return onlyText || trainText(first, lang);
 }

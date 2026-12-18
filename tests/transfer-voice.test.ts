@@ -50,9 +50,10 @@ describe('결과 음성: 핵심 한마디', () => {
     expect(resultVoice(g, 'fr', false)).toBe('Allez à droite.');
     expect(resultVoice(buildGuide(sign('SEO-401-A'), 'gangnam', SEED_SIGNS, 'ko')!, 'ko', false)).toBe('오른쪽으로 가세요');
   });
-  it('다른 노선 기둥: 승강장 이동만', () => {
+  it('다른 노선 기둥: "4호선으로 이동하세요. 4호선 타는 곳의 기둥 QR을 찍으세요"', () => {
     const g = buildGuide(sign('SEO-101-A'), 'gangnam', SEED_SIGNS, 'ko')!;
-    expect(resultVoice(g, 'ko', false)).toMatch(/^이 승강장이 아닙니다\. 4호선 /);
+    expect(resultVoice(g, 'ko', false)).toBe('4호선으로 이동하세요. 4호선 타는 곳의 기둥 QR을 찍으세요');
+    expect(resultVoice(buildGuide(sign('SEO-101-A'), 'gangnam', SEED_SIGNS, 'fr')!, 'fr', false)).toBe('Allez à la Ligne 4. Scannez le QR du pilier sur le quai de la Ligne 4');
   });
   it('QR 없음: 중간(죽전)에서 끝나는 열차가 있으면 "청량리행 열차만 타세요" 하나로', () => {
     const g = buildGuide(loc(stationByKo('매교')!.id), 'gangnam', [], 'ko')!;

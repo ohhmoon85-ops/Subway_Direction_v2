@@ -516,3 +516,15 @@ textarea.input { padding: 10px 14px; min-height: 80px; }
 .settings-box { margin-top: 8px; padding: 0 4px; }
 .settings-box > summary { cursor: pointer; color: var(--muted); font-size: 0.88em; font-weight: 600; padding: 8px 0; }
 .settings-box[open] > summary { margin-bottom: 8px; }
+/* 다른 노선 타는 곳으로 이동 */
+.dir.move .dir-body { gap: 14px; }
+.here-is { display: flex; align-items: center; gap: 10px; font-size: 1.2em; font-weight: 800; opacity: 0.9; }
+.here-is svg { color: var(--warn); flex: none; }
+.move-big { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 2em; font-weight: 900; letter-spacing: -0.03em; line-height: 1.2; }
+.move-big .line-badge { min-width: 40px; height: 40px; font-size: 0.55em; flex: none; }
+.move-scan { font-size: 1.2em; font-weight: 700; line-height: 1.35; opacity: 0.92; }
+.dir.move .qr-big { margin-top: 4px; }
+/* 이동 카드 안의 QR 찍기 버튼: 카드와 반대 색 (흰 카드 위 흰 버튼이 되지 않게) */
+.dir.move .qr-big { background: var(--bg); color: var(--ink); border: 0; }
+.move-big { flex-wrap: nowrap; }
+.move-big span { flex: 1; min-width: 0; }

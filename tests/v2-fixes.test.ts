@@ -43,7 +43,7 @@ describe('고칠 점 1: 환승 경로', () => {
 
   it('한 문장에 갈아탈 노선과 최종 도착역이 들어간다 (환승역을 목적지로 오해하지 않게)', () => {
     const ko = guideSentence(buildGuide(at('매교'), 'gangnam', [], 'ko')!, 'ko', true);
-    expect(ko).toContain('정자에서 신분당선(으)로 갈아타세요');
+    expect(ko).toContain('정자에서 신분당선으로 갈아타세요');
     expect(ko).toContain('최종 도착: 강남역');
     const en = guideSentence(buildGuide(at('매교'), 'gangnam', [], 'en')!, 'en', true);
     expect(en).toContain('Transfer at Jeongja to Shinbundang Line');

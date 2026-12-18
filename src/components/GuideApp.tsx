@@ -11,7 +11,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { clearActiveDest, loadActiveDest, saveActiveDest, shouldResume } from '@/lib/active-dest';
 import type { GuideView } from '@/lib/guide-view';
-import { guideSentence, resultVoice, towardsText, trainText } from '@/lib/guide-text';
+import { guideSentence, moveInstruction, resultVoice, towardsText, trainText } from '@/lib/guide-text';
 export { guideSentence };
 import { badgeText, joinNames, t, withStation } from '@/lib/i18n';
 import type { Candidate } from '@/lib/search';
@@ -21,7 +21,7 @@ import { canListen, canSpeak, listenOnce, primeSpeech, speak, stopSpeaking } fro
 import type { Lang, SignMapping } from '@/lib/types';
 import { DirArrow, Icon, LineBadge } from './Icon';
 import { LangPicker, useUserLang } from './LangPicker';
-import { QrScanBox } from './QrScan';
+import { QrScanBox, QrScanButton } from './QrScan';
 import { RideView } from './RideView';
 import { WritingPad } from './WritingPad';
 
@@ -677,9 +677,19 @@ export function GuideApp({
             </div>
           )}
           {!guide && !error && <p className="center muted">{T('searching')}</p>}
-          {guide && <GuideCard g={guide} lang={lang} T={T} locationMode={locationMode} />}
+          {guide && (
+            <GuideCard
+              g={guide}
+              lang={lang}
+              T={T}
+              locationMode={locationMode}
+              here={sign?.lines[0] ? { name: sign.lines[0].name[lang], num: badgeText(lang, sign.lines[0]), color: sign.lines[0].color } : undefined}
+            />
+          )}
           {guide && !guide.sameStation && (
             <div className="col" style={{ gap: 10 }}>
+              {/* 다른 노선 타는 곳으로 이동해야 하면 아직 탈 곳이 아니므로 "탑승했어요"를 숨긴다 */}
+              {!moveInstruction(guide, lang, locationMode) && (
               <button
                 className="btn primary block"
                 onClick={() => {
@@ -691,6 +701,7 @@ export function GuideApp({
               >
                 <Icon name="train" /> {T('boarded')}
               </button>
+              )}
               {/* 보조 버튼은 한 줄에 작게: 다시 듣기 · 필담 · 다른 곳 */}
               <div className="mini-actions">
                 {soundOn && (
@@ -1085,7 +1096,20 @@ function CandidateButton({ c, T, onChoose }: { c: Candidate; T: TFn; onChoose: (
   );
 }
 
-export function GuideCard({ g, lang, T, locationMode }: { g: GuideView; lang: Lang; T: TFn; locationMode: boolean }) {
+export function GuideCard({
+  g,
+  lang,
+  T,
+  locationMode,
+  here,
+}: {
+  g: GuideView;
+  lang: Lang;
+  T: TFn;
+  locationMode: boolean;
+  /** 찍은 기둥의 노선 ("여기는 2호선 타는 곳입니다") */
+  here?: { name: string; num: string; color: string };
+}) {
   const first = g.legs[0];
   const alight = first?.stations.at(-1);
   const sentence = guideSentence(g, lang, locationMode);
@@ -1109,6 +1133,7 @@ export function GuideCard({ g, lang, T, locationMode }: { g: GuideView; lang: La
   }
 
   const side = first.side; // 기둥 QR로 들어와 이 승강장에서 타는 경우에만 있다 (guide-view.ts)
+  const move = moveInstruction(g, lang, locationMode);
   const second = g.legs[1];
   const nthText = first.stops === 1 ? T('nthNext') : T('nth', { n: first.stops });
   // 핵심만: "3번째 역 / 수원에서 내리세요 / [1] 내려서 1호선으로 갈아타세요"
@@ -1150,21 +1175,30 @@ export function GuideCard({ g, lang, T, locationMode }: { g: GuideView; lang: La
             {getOff}
           </div>
         </section>
-      ) : !locationMode && (g.moveToLine || g.oppositePlatform) ? (
-        /* 기둥 QR이지만 이 승강장에서는 갈 수 없음 → 좌우 대신 승강장 이동 */
-        <section className="dir neutral" aria-label={sentence} role="region">
+      ) : move ? (
+        /*
+         * 기둥의 노선(승강장)에서는 탈 수 없음 → 화살표·몇 번째 역 대신 이동만 안내하고 그곳 기둥 QR을 찍게 한다.
+         * 이동한 곳에서 찍으면 입력했던 목적지로 바로 좌·우가 나온다.
+         */
+        <section className="dir neutral move" aria-label={sentence} role="region">
           <p className="sr-only" role="status">
             {sentence}
           </p>
-          <div aria-hidden className="dir-body">
-            <p className="wrong-platform">
-              <Icon name="alert" size={26} /> {T('wrongPlatform')}
+          <div className="dir-body">
+            {here && (
+              <p className="here-is" aria-hidden>
+                <Icon name="alert" size={24} />
+                <span>{T('hereIsLine', { line: here.name })}</span>
+              </p>
+            )}
+            <p className="move-big" aria-hidden>
+              {g.moveToLine && <LineBadge num={g.moveToLine.num} color={g.moveToLine.color} />}
+              <span>{move.go}</span>
             </p>
-            <p className="move-title">
-              <LineBadge num={first.num} color={first.color} />{' '}
-              {g.oppositePlatform ? T('goOppositePlatform', { dir: towardsText(first, lang) }) : T('goToPlatform', { line: first.lineName, dir: towardsText(first, lang) })}
+            <p className="move-scan" aria-hidden>
+              {move.scan}
             </p>
-            {getOff}
+            <QrScanButton lang={lang} />
           </div>
         </section>
       ) : (
@@ -1187,7 +1221,7 @@ export function GuideCard({ g, lang, T, locationMode }: { g: GuideView; lang: La
       )}
 
       {/* 환승이 있으면: 그 역 갈아타는 곳의 기둥 QR을 다시 찍게 (입력한 목적지는 기억해 둠) */}
-      {second && (
+      {second && !move && (
         <p className="rescan-hint">
           <Icon name="qr" size={22} /> {T('rescanShort')}
         </p>
@@ -1196,7 +1230,7 @@ export function GuideCard({ g, lang, T, locationMode }: { g: GuideView; lang: La
       {/* 내 위치·노선 고르기: 기둥 QR을 찍으면 좌우를 알려 준다 */}
       {locationMode && <QrScanBox lang={lang} />}
 
-      {first.localOnly && (
+      {first.localOnly && !move && (
         <div className="note">
           <Icon name="info" size={18} /> {T('localOnly')}
         </div>
