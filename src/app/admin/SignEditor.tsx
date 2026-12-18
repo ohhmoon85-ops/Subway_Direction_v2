@@ -240,6 +240,11 @@ export function SignEditor({ existing }: { existing?: Sign }) {
         <section className="card col">
           <h2>4. 왼쪽 방면 / 오른쪽 방면</h2>
           <p className="small muted">기둥(표지를 붙일 면)을 마주 보고 섰을 때를 기준으로 고르세요.</p>
+          <ul className="small muted install-guide">
+            <li><b>섬식 승강장</b>: 계단·에스컬레이터 바로 앞 기둥 (사람이 많이 지나는 곳)</li>
+            <li><b>상대식 승강장</b>: 두 승강장으로 갈라지는 분기점의 기둥·벽</li>
+            <li>개찰구·기둥 면마다 <b>다른 QR</b>을 붙이세요. 같은 역이라도 마주 보는 방향이 다르면 왼쪽·오른쪽이 바뀝니다.</li>
+          </ul>
           {SidePicker('left', left, pickLeft)}
           {SidePicker('right', right, pickRight)}
           {left && right && !same && (

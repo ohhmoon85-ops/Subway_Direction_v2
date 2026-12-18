@@ -97,6 +97,9 @@ describe('현장 등록 검증', () => {
       { side: 'right', lineId: '1', nextStationId: 'seoul-station' },
     ])).toHaveLength(2);
   });
+  it('왼쪽·오른쪽 두 방향 모두 있어야 한다 (섬식 계단 앞 기둥, 상대식 분기점)', () => {
+    expect(() => validateMappings('city-hall', [{ side: 'right', lineId: '1', nextStationId: 'seoul-station' }])).toThrow('need_both_sides');
+  });
 });
 
 describe('언어', () => {

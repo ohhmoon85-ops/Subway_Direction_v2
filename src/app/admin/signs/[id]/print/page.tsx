@@ -24,11 +24,15 @@ export default async function PrintPage({ params }: { params: Promise<{ id: stri
   const dirLabel = (m: SignMapping | undefined) => {
     if (!m) return { ko: '', en: '' };
     const code = directionCode(m.lineId, sign.stationId, m.nextStationId);
-    if (code === 'inner') return { ko: '내선순환', en: 'Inner circle' };
-    if (code === 'outer') return { ko: '외선순환', en: 'Outer circle' };
+    // 순환선(2호선): 헷갈리는 내선·외선 대신 다음 역 방면
+    if (code === 'inner' || code === 'outer') {
+      const nx = getStation(m.nextStationId)!;
+      return { ko: `${nx.ko} 방면`, en: `To ${nx.en}` };
+    }
     const t = terminalsToward(m.lineId, sign.stationId, m.nextStationId).map((x) => getStation(x)!);
     const next = getStation(m.nextStationId)!;
-    const names = t.length ? t.slice(0, 2) : [next];
+    // 1호선처럼 갈래가 있으면 행선지를 세 곳까지 (등록 화면과 같게: 인천·서동탄·신창 방면)
+    const names = t.length ? t.slice(0, 3) : [next];
     return { ko: `${names.map((s) => s.ko).join('·')} 방면`, en: `To ${names.map((s) => s.en).join(' / ')}` };
   };
   const L = dirLabel(sign.mappings.find((m) => m.side === 'left'));
