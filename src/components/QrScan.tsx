@@ -1,8 +1,9 @@
 'use client';
 /**
  * [QR 찍기] — 승강장 기둥의 QR 표지를 찍어 표지 모드(왼쪽·오른쪽 안내)로 들어간다.
- *  - 브라우저에 QR 읽기 기능(BarcodeDetector)이 있으면 카메라 화면을 열어 바로 읽는다 (안드로이드 크롬 등).
- *  - 없으면(아이폰 사파리 등) 휴대폰 기본 카메라 앱으로 찍으라고 안내한다. 기본 카메라 앱도 QR을 읽어 이 사이트를 연다.
+ *  - 브라우저에 QR 읽기 기능(BarcodeDetector)이 있으면 그것으로 읽는다 (안드로이드 크롬 등).
+ *  - 없으면(아이폰 사파리 등) 카메라 화면을 캔버스에 그려 jsQR 로 직접 읽는다.
+ *  - 카메라를 아예 열 수 없으면 휴대폰 기본 카메라 앱으로 찍으라고 안내한다 (기본 카메라도 QR을 읽어 이 사이트를 연다).
  * 이 사이트의 표지 주소(/s/…)만 연다. 다른 QR이면 열지 않는다.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -10,9 +11,9 @@ import { t } from '@/lib/i18n';
 import type { Lang } from '@/lib/types';
 import { Icon } from './Icon';
 
-type Detector = { detect(src: CanvasImageSource): Promise<{ rawValue: string }[]> };
+type Detector = { detect(src: HTMLVideoElement): Promise<{ rawValue: string }[]> };
 
-function makeDetector(): Detector | null {
+function nativeDetector(): Detector | null {
   const C = (globalThis as any).BarcodeDetector;
   if (!C) return null;
   try {
@@ -20,6 +21,26 @@ function makeDetector(): Detector | null {
   } catch {
     return null;
   }
+}
+
+/** BarcodeDetector 대신 jsQR: 영상 한 장을 작게 줄여 캔버스에 그린 뒤 해독 (필요할 때만 불러온다) */
+function jsqrDetector(): Detector {
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  let lib: typeof import('jsqr').default | null = null;
+  return {
+    async detect(video) {
+      if (!ctx || !video.videoWidth) return [];
+      lib ??= (await import('jsqr')).default;
+      const scale = Math.min(1, 640 / video.videoWidth);
+      canvas.width = Math.round(video.videoWidth * scale);
+      canvas.height = Math.round(video.videoHeight * scale);
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const code = lib(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+      return code ? [{ rawValue: code.data }] : [];
+    },
+  };
 }
 
 /** 이 사이트의 표지 주소면 같은 사이트 안의 경로를, 아니면 null */
@@ -31,6 +52,20 @@ export function signPathFromQr(raw: string, origin: string): string | null {
   } catch {
     return null;
   }
+}
+
+/** 첫 화면: 큰 카메라 버튼 하나. 누르면 화면 안에서 바로 QR을 찍는다. */
+export function QrCameraButton({ lang }: { lang: Lang }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button className="camera-btn" onClick={() => setOpen(true)} aria-label={t(lang, 'scanQr')}>
+        <Icon name="camera" size={64} stroke={1.6} />
+      </button>
+      <p className="camera-cap">{t(lang, 'scanCta')}</p>
+      {open && <QrScanner lang={lang} onClose={() => setOpen(false)} />}
+    </>
+  );
 }
 
 export function QrScanBox({ lang }: { lang: Lang }) {
@@ -56,8 +91,8 @@ function QrScanner({ lang, onClose }: { lang: Lang; onClose: () => void }) {
   const [state, setState] = useState<'starting' | 'scanning' | 'nocamera' | 'notours'>('starting');
 
   useEffect(() => {
-    const detector = makeDetector();
-    if (!detector || !navigator.mediaDevices?.getUserMedia) {
+    const detector = nativeDetector() ?? jsqrDetector();
+    if (!navigator.mediaDevices?.getUserMedia) {
       setState('nocamera');
       return;
     }

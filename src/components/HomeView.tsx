@@ -8,6 +8,7 @@ import type { Lang } from '@/lib/types';
 import { Icon, LineBadge } from './Icon';
 import { LangPicker, useUserLang } from './LangPicker';
 import { LocationKeeper } from './LocationKeeper';
+import { QrCameraButton } from './QrScan';
 
 export interface DemoSign {
   id: string;
@@ -33,7 +34,6 @@ export function HomeView({
 }) {
   const [lang, setLang] = useUserLang(initialLang);
   const T = (k: Parameters<typeof t>[1], v?: Record<string, string | number>) => t(lang, k, v);
-  const [title1, title2] = T('heroTitle').split('\n');
 
   return (
     <main className="wrap" lang={lang}>
@@ -48,39 +48,13 @@ export function HomeView({
         <LangPicker lang={lang} onChange={setLang} />
       </div>
 
-      <section className="hero" style={{ marginTop: 8 }}>
-        <h1>
-          {title1}
-          {title2 && (
-            <>
-              <br />
-              {title2}
-            </>
-          )}
-        </h1>
-        <p>{T('heroBody')}</p>
+      {/* 첫 화면은 카메라 하나: 기둥의 QR을 찍으면 그 역·기둥으로 바로 들어간다 */}
+      <section className="camera-home">
+        <QrCameraButton lang={lang} />
       </section>
 
-      <LocationKeeper />
-      <a className="cta" href="/go">
-        <Icon name="locate" size={28} />
-        <span className="grow">
-          <span className="t">{T('startByLocation')}</span>
-          <span className="s">{T('startByLocationSub')}</span>
-        </span>
-        <Icon name="chevron" size={20} />
-      </a>
-
-      <a className="list-btn card" href="/go?pick=line" style={{ padding: '14px 16px' }}>
-        <span className="badges" aria-hidden>
-          <Icon name="train" size={22} />
-        </span>
-        <span className="grow">
-          <span className="title">{T('pickByLineTitle')}</span>
-          <span className="sub">{regionLine[lang]}</span>
-        </span>
-        <Icon name="chevron" size={18} />
-      </a>
+      {/* 위치는 조용히 저장만 하고 다른 화면으로 넘기지 않는다 */}
+      <LocationKeeper autoStart={false} />
 
       {demoError && (
         <div className="note warn">
@@ -118,8 +92,8 @@ export function HomeView({
       )}
 
       <footer className="foot">
-        <a href="/admin" style={{ textDecoration: 'none' }}>
-          {T('admin')}
+        <a href="/go?pick=line" style={{ textDecoration: 'none' }}>
+          {T('noQrLink')}
         </a>
       </footer>
     </main>
