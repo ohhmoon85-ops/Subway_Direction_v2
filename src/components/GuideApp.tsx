@@ -17,7 +17,7 @@ import { badgeText, joinNames, t, withStation } from '@/lib/i18n';
 import type { Candidate } from '@/lib/search';
 import { fixAgeMs, loadSavedFix, locate, originDecision, permissionState, rememberQuietly, signMismatchKm, stationCandidates, type Fix, type StationPoint } from '@/lib/location';
 import type { CityPick, LineBadgeInfo } from '@/lib/nearby';
-import { canListen, canSpeak, listenOnce, speak, stopSpeaking } from '@/lib/speech';
+import { canListen, canSpeak, listenOnce, primeSpeech, speak, stopSpeaking } from '@/lib/speech';
 import type { Lang, SignMapping } from '@/lib/types';
 import { DirArrow, Icon, LineBadge } from './Icon';
 import { LangPicker, useUserLang } from './LangPicker';
@@ -55,7 +55,9 @@ export interface Origin {
   note?: string;
 }
 
-type Prefs = { hearing: boolean; hc: boolean; big: boolean };
+/** sound: 결과·환승을 소리로 읽어 주기 (기본 켜짐). hearing(청각 지원)이면 소리 대신 글자·진동만 */
+type Prefs = { hearing: boolean; hc: boolean; big: boolean; sound: boolean };
+const DEFAULT_PREFS: Prefs = { hearing: false, hc: false, big: false, sound: true };
 
 /** 오프라인 계산 (F10): 노선 데이터와 계산 코드를 별도 파일로 나눠 필요할 때·미리 받아 둔다 */
 const loadOffline = () => import('@/lib/offline');
@@ -120,9 +122,9 @@ function saveRecent(c: Candidate, lang: Lang): RecentItem[] {
 
 function loadPrefs(): Prefs {
   try {
-    return { hearing: false, hc: false, big: false, ...JSON.parse(localStorage.getItem('dap_prefs') ?? '{}') };
+    return { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem('dap_prefs') ?? '{}') };
   } catch {
-    return { hearing: false, hc: false, big: false };
+    return DEFAULT_PREFS;
   }
 }
 
@@ -160,7 +162,7 @@ export function GuideApp({
 }) {
   const locationMode = !sign;
   const [lang, setLang] = useUserLang(initialLang);
-  const [prefs, setPrefs] = useState<Prefs>({ hearing: false, hc: false, big: false });
+  const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
   const [origin, setOrigin] = useState<Origin | null>(initialOrigin ?? null);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Candidate[] | null>(null);
@@ -173,7 +175,6 @@ export function GuideApp({
   const [view, setView] = useState<'home' | 'guide' | 'ride'>('home');
   const [pad, setPad] = useState(false);
   const [feedback, setFeedback] = useState<'yes' | 'no' | null>(null);
-  const [voiceUsed, setVoiceUsed] = useState(false);
   const [farKm, setFarKm] = useState<number | null>(null);
   const [speechOk, setSpeechOk] = useState({ listen: false, speak: false });
   // 표지 없이 시작할 때의 출발역 찾기 (기획서 5장: 찾으면 바로 S1, 예외일 때만 후보를 보여 고르게)
@@ -360,18 +361,18 @@ export function GuideApp({
   );
 
   const choose = async (c: Candidate, byVoice = false) => {
+    primeSpeech(); // 누른 순간 소리 허락을 받아 둔다 (결과는 계산 뒤에 읽음)
     setDest(c);
     setFeedback(null);
     setView('guide');
     setGuide(null);
-    setVoiceUsed(byVoice);
     setRecent(saveRecent(c, lang));
     saveActiveDest(c);
     window.scrollTo({ top: 0 });
     const g = await fetchGuide(c, lang);
     if (g?.sameStation) clearActiveDest(); // 도착
-    // 음성으로 물었으면 소리로 답한다 (청각 지원 모드에서는 소리 없이)
-    if (g && byVoice && !prefs.hearing) speak(guideSentence(g, lang, locationMode), lang);
+    // 어느 쪽으로 가는지 소리로도 알려 준다 (말로 물었든 글자로 쳤든). 청각 지원·소리 끔이면 글자만.
+    if (g && soundOn) speak(guideSentence(g, lang, locationMode), lang);
   };
 
   const runSearch = async (q: string, byVoice: boolean): Promise<Candidate[]> => {
@@ -447,6 +448,8 @@ export function GuideApp({
   };
 
   const togglePref = (k: keyof Prefs) => setPrefs((p) => ({ ...p, [k]: !p[k] }));
+  /** 소리로 안내할 수 있는 상태 */
+  const soundOn = prefs.sound && !prefs.hearing && speechOk.speak;
   const notice = sign?.notice ? (sign.notice[lang] ?? sign.notice.ko ?? Object.values(sign.notice)[0]) : undefined;
   const ready = !!sign || (!!origin && !changing);
   const badgeCtx = useMemo(() => ({ meta: badges, lang }), [badges, lang]);
@@ -465,7 +468,19 @@ export function GuideApp({
           </a>
           <LangPicker lang={lang} onChange={setLang} />
         </div>
-        <div className="chips" role="group" aria-label={`${T('hearing')} · ${T('bigText')} · ${T('contrast')}`}>
+        <div className="chips" role="group" aria-label={`${T('soundGuide')} · ${T('hearing')} · ${T('bigText')} · ${T('contrast')}`}>
+          {speechOk.speak && !prefs.hearing && (
+            <button
+              className="chip"
+              aria-pressed={prefs.sound}
+              onClick={() => {
+                if (prefs.sound) stopSpeaking();
+                togglePref('sound');
+              }}
+            >
+              <Icon name="volume" size={15} /> {T('soundGuide')}
+            </button>
+          )}
           <button className="chip" aria-pressed={prefs.hearing} onClick={() => togglePref('hearing')}>
             <Icon name="ear" size={15} /> {T('hearing')}
           </button>
@@ -644,7 +659,7 @@ export function GuideApp({
                 <Icon name="train" /> {T('boarded')}
               </button>
               <div className="btns">
-                {speechOk.speak && !prefs.hearing ? (
+                {soundOn ? (
                   <button className="btn" onClick={() => speak(guideSentence(guide, lang, locationMode), lang)}>
                     <Icon name="volume" size={18} /> {T('listen')}
                   </button>
@@ -657,7 +672,7 @@ export function GuideApp({
                   <Icon name="search" size={18} /> {T('searchAgain')}
                 </button>
               </div>
-              {speechOk.speak && !prefs.hearing && (
+              {soundOn && (
                 <button className="btn block" onClick={() => setPad(true)}>
                   <Icon name="pen" size={18} /> {T('writingPad')}
                 </button>
@@ -697,7 +712,7 @@ export function GuideApp({
       )}
 
       {view === 'ride' && guide && (
-        <RideView g={guide} lang={lang} hearing={prefs.hearing} speakAlerts={voiceUsed && !prefs.hearing && speechOk.speak} onEnd={reset} onPad={() => setPad(true)} />
+        <RideView g={guide} lang={lang} hearing={prefs.hearing} speakAlerts={soundOn} onEnd={reset} onPad={() => setPad(true)} />
       )}
 
       {pad && guide && <WritingPad lang={lang} destKo={guide.dest.ko} destLocal={guide.dest.name} onClose={() => setPad(false)} />}

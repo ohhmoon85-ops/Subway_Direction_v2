@@ -97,6 +97,21 @@ export function speak(text: string, lang: Lang) {
   synth.speak(u);
 }
 
+/**
+ * 브라우저(특히 아이폰 사파리)는 이용자가 화면을 누른 순간에만 소리 내기를 허락한다.
+ * 결과는 서버 계산이 끝난 뒤(누른 순간보다 늦게) 읽으므로, 누르는 순간 소리 없는 한 마디를 먼저 내 허락을 받아 둔다.
+ */
+export function primeSpeech() {
+  if (!canSpeak()) return;
+  try {
+    const u = new SpeechSynthesisUtterance(' ');
+    u.volume = 0;
+    window.speechSynthesis.speak(u);
+  } catch {
+    /* 지원하지 않으면 무시 */
+  }
+}
+
 export function stopSpeaking() {
   if (canSpeak()) window.speechSynthesis.cancel();
 }

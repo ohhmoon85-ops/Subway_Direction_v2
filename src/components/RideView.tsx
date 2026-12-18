@@ -97,10 +97,18 @@ export function RideView({ g, lang, hearing, speakAlerts, onEnd, onPad }: { g: G
       setAlerted(legIdx);
       setFlash(true);
       if ('vibrate' in navigator) navigator.vibrate([400, 200, 400, 200, 400]);
-      if (speakAlerts) speak(`${t(lang, 'getOffNext')} ${t(lang, 'alightAt')}: ${alight.name}`, lang);
+      if (speakAlerts) {
+        const nl = g.legs[legIdx + 1];
+        speak(
+          nl
+            ? `${t(lang, 'getOffNext')} ${t(lang, 'transferAt', { station: alight.name, line: nl.lineName })}.`
+            : `${t(lang, 'getOffNext')} ${t(lang, 'alightAt')}: ${alight.name}.`,
+          lang,
+        );
+      }
       setTimeout(() => setFlash(false), 5000);
     }
-  }, [remaining, alerted, legIdx, speakAlerts, lang, alight.name]);
+  }, [remaining, alerted, legIdx, speakAlerts, lang, alight.name, g.legs]);
 
   // 환승역·도착역에 도착했을 때 한 번 더 진동 (구간마다 한 번)
   const arrivedBuzz = useRef(-1);
