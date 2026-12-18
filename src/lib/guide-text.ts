@@ -49,13 +49,31 @@ export function transferTail(g: GuideView, lang: Lang): string {
 }
 
 /**
+ * 결과가 나왔을 때 소리로 읽는 핵심 한마디. (화면 낭독용 긴 문장은 guideSentence)
+ *  - 기둥 QR, 이 승강장에서 탐: "왼쪽으로 가세요"
+ *  - 기둥 QR, 다른 승강장: "이 승강장이 아닙니다. 4호선 사당 방면 승강장으로 이동하세요" / "반대편 … 승강장으로 건너가세요"
+ *  - QR 없음(내 위치·노선 고르기): "청량리 방면 열차"
+ */
+export function resultVoice(g: GuideView, lang: Lang, locationMode: boolean): string {
+  const first = g.legs[0];
+  if (g.sameStation) return t(lang, 'sameStation', { station: withStation(lang, g.dest.name) });
+  if (!first) return t(lang, 'noRoute');
+  if (first.side) return t(lang, first.side === 'left' ? 'voiceLeft' : 'voiceRight');
+  if (!locationMode && g.oppositePlatform) return `${t(lang, 'wrongPlatform')}. ${t(lang, 'goOppositePlatform', { dir: towardsText(first, lang) })}`;
+  if (!locationMode && g.moveToLine) return `${t(lang, 'wrongPlatform')}. ${t(lang, 'goToPlatform', { line: first.lineName, dir: towardsText(first, lang) })}`;
+  return trainText(first, lang);
+}
+
+/**
  * 탑승 중 환승역에 도착했을 때 읽는 짧은 문장 — 핵심만: 어디서, 무슨 노선, 어느 방면.
- * 예: "정자 환승. 신분당선 신사 방면"
+ * 예: "환승하세요. 신분당선 신사 방면"
  * legIdx: 방금 끝난 구간 번호. 다음 구간이 없으면(최종 도착) 빈 문자열.
  */
 export function transferVoice(g: GuideView, legIdx: number, lang: Lang): string {
   const next = g.legs[legIdx + 1];
   if (!next) return '';
   const at = g.legs[legIdx].stations.at(-1)!;
-  return t(lang, 'transferVoice', { station: at.name, line: next.lineName, dir: towardsText(next, lang) });
+  // 순환선(2호선)은 "외선순환" 대신 그 구간에서 내릴 역 방면으로 ("2호선 강남 방면")
+  const dir = next.loopDir ? t(lang, 'towards', { names: next.stations.at(-1)!.name }) : towardsText(next, lang);
+  return t(lang, 'transferVoice', { station: at.name, line: next.lineName, dir });
 }

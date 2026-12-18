@@ -11,7 +11,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { clearActiveDest, loadActiveDest, saveActiveDest, shouldResume } from '@/lib/active-dest';
 import type { GuideView } from '@/lib/guide-view';
-import { guideSentence, towardsText, trainText } from '@/lib/guide-text';
+import { guideSentence, resultVoice, towardsText, trainText } from '@/lib/guide-text';
 export { guideSentence };
 import { badgeText, joinNames, t, withStation } from '@/lib/i18n';
 import type { Candidate } from '@/lib/search';
@@ -371,8 +371,8 @@ export function GuideApp({
     window.scrollTo({ top: 0 });
     const g = await fetchGuide(c, lang);
     if (g?.sameStation) clearActiveDest(); // 도착
-    // 어느 쪽으로 가는지 소리로도 알려 준다 (말로 물었든 글자로 쳤든). 청각 지원·소리 끔이면 글자만.
-    if (g && soundOn) speak(guideSentence(g, lang, locationMode), lang);
+    // 화살표와 함께 핵심 한마디만 소리로 ("왼쪽으로 가세요"). 청각 지원·소리 끔이면 글자만.
+    if (g && soundOn) speak(resultVoice(g, lang, locationMode), lang);
   };
 
   const runSearch = async (q: string, byVoice: boolean): Promise<Candidate[]> => {
@@ -660,7 +660,7 @@ export function GuideApp({
               </button>
               <div className="btns">
                 {soundOn ? (
-                  <button className="btn" onClick={() => speak(guideSentence(guide, lang, locationMode), lang)}>
+                  <button className="btn" onClick={() => speak(resultVoice(guide, lang, locationMode), lang)}>
                     <Icon name="volume" size={18} /> {T('listen')}
                   </button>
                 ) : (
