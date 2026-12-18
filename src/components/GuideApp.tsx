@@ -466,9 +466,24 @@ export function GuideApp({
             </span>
             {T('appName')}
           </a>
+          {/* 결과·탑승 화면: 설정 줄 대신 소리 켜기/끄기 아이콘 하나 */}
+          {view !== 'home' && speechOk.speak && !prefs.hearing && (
+            <button
+              className={`icon-btn ${prefs.sound ? 'on' : ''}`}
+              aria-pressed={prefs.sound}
+              aria-label={T('soundGuide')}
+              title={T('soundGuide')}
+              onClick={() => {
+                if (prefs.sound) stopSpeaking();
+                togglePref('sound');
+              }}
+            >
+              <Icon name="volume" size={20} />
+            </button>
+          )}
           <LangPicker lang={lang} onChange={setLang} />
         </div>
-        <div className="chips" role="group" aria-label={`${T('soundGuide')} · ${T('hearing')} · ${T('bigText')} · ${T('contrast')}`}>
+        <div className="chips" hidden={view !== 'home'} role="group" aria-label={`${T('soundGuide')} · ${T('hearing')} · ${T('bigText')} · ${T('contrast')}`}>
           {speechOk.speak && !prefs.hearing && (
             <button
               className="chip"
@@ -495,7 +510,7 @@ export function GuideApp({
 
       {/* S1 출발 위치 */}
       {sign ? (
-        <section className="card sign-head" aria-label={`${sign.station[lang]} · ${sign.spot[lang]}`}>
+        <section className={`card sign-head ${view !== 'home' ? 'compact' : ''}`} aria-label={`${sign.station[lang]} · ${sign.spot[lang]}`}>
           {sign.photo ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img className="sign-photo" src={sign.photo} alt="" />
@@ -658,25 +673,23 @@ export function GuideApp({
               >
                 <Icon name="train" /> {T('boarded')}
               </button>
-              <div className="btns">
-                {soundOn ? (
-                  <button className="btn" onClick={() => speak(resultVoice(guide, lang, locationMode), lang)}>
-                    <Icon name="volume" size={18} /> {T('listen')}
-                  </button>
-                ) : (
-                  <button className="btn" onClick={() => setPad(true)}>
-                    <Icon name="pen" size={18} /> {T('writingPad')}
+              {/* 보조 버튼은 한 줄에 작게: 다시 듣기 · 필담 · 다른 곳 */}
+              <div className="mini-actions">
+                {soundOn && (
+                  <button className="mini-btn" onClick={() => speak(resultVoice(guide, lang, locationMode), lang)}>
+                    <Icon name="volume" size={20} />
+                    <span>{T('listen')}</span>
                   </button>
                 )}
-                <button className="btn" onClick={reset}>
-                  <Icon name="search" size={18} /> {T('searchAgain')}
+                <button className="mini-btn" onClick={() => setPad(true)}>
+                  <Icon name="pen" size={20} />
+                  <span>{T('writingPad')}</span>
+                </button>
+                <button className="mini-btn" onClick={reset}>
+                  <Icon name="search" size={20} />
+                  <span>{T('searchAgain')}</span>
                 </button>
               </div>
-              {soundOn && (
-                <button className="btn block" onClick={() => setPad(true)}>
-                  <Icon name="pen" size={18} /> {T('writingPad')}
-                </button>
-              )}
             </div>
           )}
           {guide?.sameStation && (
@@ -1099,110 +1112,90 @@ export function GuideCard({ g, lang, T, locationMode }: { g: GuideView; lang: La
     );
   }
 
-  const next = first.stations[1];
   const side = first.side; // 기둥 QR로 들어와 이 승강장에서 타는 경우에만 있다 (guide-view.ts)
-  // 바로 다음 역에서 내리면 "다음 역: ○○"는 내릴 역과 같은 말이라 빼고 "다음 역에서 내리세요"만 (고칠 점 2)
-  const nextSmall =
-    first.stops > 1 ? (
-      <p className="next-small">
-        {T('nextStop', { name: next.name })}
-        {lang !== 'ko' && <span className="ko-inline"> · {next.ko}</span>}
-      </p>
-    ) : null;
-  // 환승이 있으면 내릴 역은 환승역: "환승역" 표시 + 갈아탈 노선 + 최종 도착역 (고칠 점 1)
   const second = g.legs[1];
-  const destBlock = second ? (
-    <>
-      <p className="dest-name">
-        <span className="xfer-tag">{T('transferStation')}</span> {alight.name}
-      </p>
-      {lang !== 'ko' && <p className="dest-ko">{alight.ko}</p>}
-      <p className="xfer-line">
-        <Icon name="repeat" size={18} /> <LineBadge num={second.num} color={second.color} size="sm" />{' '}
-        {T('transferAt', { station: alight.name, line: second.lineName })}
-      </p>
-      <p className="final-dest">
-        <Icon name="flag" size={18} /> {T('finalDestBig', { station: withStation(lang, g.dest.name) })}
-        {lang !== 'ko' && <span className="ko-inline"> · {g.dest.ko}</span>}
-        <span className="ko-inline"> · {T('totalStops', { n: g.totalStops })}</span>
-      </p>
-    </>
-  ) : (
-    <>
-      <p className="dest-name">{alight.name}</p>
-      {lang !== 'ko' && <p className="dest-ko">{alight.ko}</p>}
-    </>
+  // 한 줄 요약: "7개 역 → 사당 [2] 환승" / "2개 역 → 명동 하차" (바로 다음 역이면 "다음 역 → …")
+  const steps = (
+    <p className="dir-steps">
+      <span className="dir-count">{first.stops === 1 ? T('nthNext') : T('stops', { n: first.stops })}</span>
+      <span className="dir-to">→</span>
+      <span className="dir-stop">
+        {alight.name}
+        {lang !== 'ko' && <small>{alight.ko}</small>}
+      </span>
+      {second ? (
+        <span className="dir-tag">
+          <LineBadge num={second.num} color={second.color} size="sm" /> {T('xferShort')}
+        </span>
+      ) : (
+        <span className="dir-tag">{T('alightShort')}</span>
+      )}
+    </p>
   );
 
   return (
     <>
       {side ? (
-        /* A-1 기둥 QR: 화살표와 왼쪽/오른쪽이 가장 크게, 표지와 같은 색 (파랑 ◀ 왼쪽 / 오른쪽 ▶ 주황) */
+        /* 기둥 QR: 화살표와 왼쪽/오른쪽을 한 줄에 크게, 표지와 같은 색 (파랑 ◀ 왼쪽 / 오른쪽 ▶ 주황) */
         <section className={`dir pillar ${side}`} aria-label={sentence} role="region">
           <p className="sr-only" role="status">
             {sentence}
           </p>
-          <div aria-hidden className="col" style={{ gap: 0 }}>
-            <div className={`side-hero ${side}`}>
-              <DirArrow side={side} className="arrow-xl" />
-              <span className="side-xl">{T(side)}</span>
-            </div>
+          <div aria-hidden className="dir-body">
             <p className="face-this">{T('faceThisSign')}</p>
-            <div className="rule" />
-            <p className="dir-line">
-              {towardsText(first, lang)} · {T('getOffNth', { nth })}
-            </p>
-            {destBlock}
-            {nextSmall}
+            <div className={`side-row ${side}`}>
+              <DirArrow side={side} className="arrow-row" />
+              {/* 긴 단어(DROITE, IZQUIERDA)는 카드 밖으로 넘치지 않게 작게 */}
+              <span className={`side-xl ${T(side).length > 7 ? 'xlong' : T(side).length > 4 ? 'long' : ''}`}>{T(side)}</span>
+            </div>
+            <p className="dir-main">{towardsText(first, lang)}</p>
+            {steps}
           </div>
         </section>
       ) : !locationMode && (g.moveToLine || g.oppositePlatform) ? (
-        /* A-1 기둥 QR이지만 이 기둥의 승강장에서는 갈 수 없음 → 좌우 대신 승강장 이동 */
+        /* 기둥 QR이지만 이 승강장에서는 갈 수 없음 → 좌우 대신 승강장 이동 */
         <section className="dir neutral" aria-label={sentence} role="region">
           <p className="sr-only" role="status">
             {sentence}
           </p>
-          <div aria-hidden className="col" style={{ gap: 0 }}>
+          <div aria-hidden className="dir-body">
             <p className="wrong-platform">
               <Icon name="alert" size={22} /> {T('wrongPlatform')}
             </p>
-            <p className="move-title" style={{ marginTop: 10 }}>
+            <p className="move-title">
               <LineBadge num={first.num} color={first.color} />{' '}
               {g.oppositePlatform ? T('goOppositePlatform', { dir: towardsText(first, lang) }) : T('goToPlatform', { line: first.lineName, dir: towardsText(first, lang) })}
             </p>
-            <div className="rule" />
-            <p className="dir-line">{T('getOffNth', { nth })}</p>
-            {destBlock}
-            {nextSmall}
+            {steps}
           </div>
         </section>
       ) : (
-        /* A-2 내 위치 · 노선 고르기: 좌우 없이 방면 중심 */
+        /* 내 위치 · 노선 고르기: 좌우 없이 방면 중심 */
         <section className="dir neutral" aria-label={sentence} role="region">
           <p className="sr-only" role="status">
             {sentence}
           </p>
-          <div aria-hidden className="col" style={{ gap: 0 }}>
+          <div aria-hidden className="dir-body">
             <span className="line-tag">
               <LineBadge num={first.num} color={first.color} /> {first.lineName}
             </span>
             <p className="train-xl">{trainText(first, lang)}</p>
-            <div className="rule" />
-            <p className="dir-line">{T('getOffNth', { nth })}</p>
-            {destBlock}
-            {nextSmall}
+            {steps}
           </div>
         </section>
       )}
 
+      {/* 환승이 있을 때만: 최종 도착역 한 줄 (카드 밖, 작게) */}
+      {second && (
+        <p className="dest-summary">
+          <Icon name="flag" size={16} /> {T('finalDestBig', { station: withStation(lang, g.dest.name) })}
+          {lang !== 'ko' && <span className="muted"> · {g.dest.ko}</span>}
+          <span className="muted"> · {T('totalStops', { n: g.totalStops })}</span>
+        </p>
+      )}
+
       {/* 내 위치·노선 고르기: 기둥 QR을 찍으면 좌우를 알려 준다 */}
       {locationMode && <QrScanBox lang={lang} />}
-
-      {first.oppositeStops !== undefined && (
-        <div className="note">
-          <Icon name="repeat" size={18} /> {T('otherWay', { n: first.oppositeStops })}
-        </div>
-      )}
 
       {first.serviceHint && (
         <div className="note warn">
@@ -1215,8 +1208,9 @@ export function GuideCard({ g, lang, T, locationMode }: { g: GuideView; lang: La
         </div>
       )}
 
-      {/* 경로 타임라인 */}
-      <section className="card">
+      {/* 경로 자세히 (접어 둠) */}
+      <details className="card route-details">
+        <summary>{T('routeDetails')}</summary>
         <ol className="timeline">
           {g.legs.map((leg, i) => {
             const end = leg.stations.at(-1)!;
@@ -1267,14 +1261,18 @@ export function GuideCard({ g, lang, T, locationMode }: { g: GuideView; lang: La
             </div>
           </li>
         </ol>
-      </section>
-
-      {/* 기둥 QR: 환승역부터는 방면·몇 번째 역으로만 안내하고, 그곳 기둥 QR을 다시 찍게 한다 */}
-      {!locationMode && g.transfers > 0 && (
-        <div className="note">
-          <Icon name="qr" size={18} /> {T('transferRescan')}
-        </div>
-      )}
+        {first.oppositeStops !== undefined && (
+          <p className="muted small" style={{ marginTop: 12 }}>
+            <Icon name="repeat" size={14} /> {T('otherWay', { n: first.oppositeStops })}
+          </p>
+        )}
+        {/* 기둥 QR: 환승역부터는 그곳 기둥 QR을 다시 찍게 한다 */}
+        {!locationMode && g.transfers > 0 && (
+          <p className="muted small" style={{ marginTop: 8 }}>
+            <Icon name="qr" size={14} /> {T('transferRescan')}
+          </p>
+        )}
+      </details>
     </>
   );
 }

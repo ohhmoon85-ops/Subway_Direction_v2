@@ -421,3 +421,58 @@ textarea.input { padding: 10px 14px; min-height: 80px; }
 }
 .camera-btn:active { transform: scale(0.97); }
 .camera-cap { font-size: 1.15em; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); max-width: 18em; }
+
+/* ── 결과 카드 (가시성 개편): 화살표·좌우 / 방면 / 한 줄 요약 */
+.dir-body { display: flex; flex-direction: column; gap: 10px; }
+.dir.pillar { padding: 20px 20px 22px; }
+.dir .face-this { margin: 0; font-size: 0.95em; font-weight: 700; opacity: 0.85; }
+.side-row { display: flex; align-items: center; gap: 12px; }
+/* 오른쪽: "오른쪽 →" (글자 먼저, 화살표는 오른쪽 끝) */
+.side-row.right { flex-direction: row-reverse; justify-content: flex-start; }
+.arrow-row { width: 38%; max-width: 170px; height: auto; flex: none; }
+.side-row .side-xl { font-size: clamp(2.6em, 14vw, 4.4em); min-width: 0; overflow-wrap: anywhere; }
+.side-row .side-xl.long { font-size: clamp(2.1em, 11vw, 3.6em); }
+.side-row .side-xl.xlong { font-size: clamp(1.7em, 8.5vw, 2.9em); }
+.dir-main { font-size: 1.45em; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.3); }
+.dir.neutral .dir-main { border-top-color: rgba(127, 127, 127, 0.35); }
+.dir-steps {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  background: rgba(0, 0, 0, 0.18); border-radius: 14px; padding: 10px 14px; font-weight: 800; font-size: 1.15em;
+}
+.dir.neutral .dir-steps { background: rgba(127, 127, 127, 0.18); }
+.dir-count { font-size: 1.15em; }
+.dir-to { opacity: 0.7; }
+.dir-stop { display: inline-flex; flex-direction: column; line-height: 1.15; }
+.dir-stop small { font-size: 0.62em; font-weight: 600; opacity: 0.8; }
+.dir-tag { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; font-size: 0.85em; padding: 4px 10px; border-radius: 999px; border: 1.5px solid currentColor; }
+.dir .move-title { margin: 0; font-size: 1.35em; }
+.dir .wrong-platform { margin: 0; }
+.dir .train-xl { margin-top: 4px; }
+/* 카드 밖 최종 도착 한 줄 */
+.dest-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; font-weight: 700; padding: 0 6px; margin-top: -2px; }
+/* 경로 자세히 (접힘) */
+.route-details > summary { cursor: pointer; font-weight: 700; color: var(--ink-2); list-style: none; }
+.route-details > summary::-webkit-details-marker { display: none; }
+.route-details > summary::before { content: '▸ '; }
+.route-details[open] > summary::before { content: '▾ '; }
+.route-details[open] > summary { margin-bottom: 14px; }
+/* 결과 화면의 표지 정보 한 줄 */
+.sign-head.compact { padding: 10px 14px; gap: 10px; }
+.sign-head.compact .sign-photo { display: none; }
+.sign-head.compact .verified { display: none; }
+.sign-head.compact .sign-title { font-size: 1em; }
+/* 소리 아이콘 버튼 */
+.icon-btn { width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--hairline); background: var(--surface); color: var(--muted); display: grid; place-items: center; }
+.icon-btn.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+/* 결과 화면에서는 설정 버튼 줄을 숨긴다 (hidden 속성이 display:flex 에 덮이지 않게) */
+.chips[hidden] { display: none; }
+/* 보조 버튼 한 줄 */
+.mini-actions { display: flex; gap: 8px; }
+.mini-btn {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 64px; padding: 8px 4px;
+  border-radius: var(--radius); border: 1px solid var(--hairline); background: var(--surface); color: var(--ink-2); font-size: 0.82em; font-weight: 600;
+}
+.mini-btn span { line-height: 1.2; text-align: center; }
+/* "이 승강장이 아닙니다": 글씨는 카드 글자색 그대로(대비 확보), 경고 아이콘만 색 */
+:root:not(.hc) .dir.neutral .wrong-platform, .dir .wrong-platform { color: inherit; }
+.dir .wrong-platform svg { color: var(--warn); flex: none; }
