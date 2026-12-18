@@ -10,7 +10,8 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { GuideView } from '@/lib/guide-view';
-import { transferVoice } from '@/lib/guide-text';
+import { trainText, transferVoice } from '@/lib/guide-text';
+import { QrScanButton } from './QrScan';
 import { t, withStation } from '@/lib/i18n';
 import { saveFix } from '@/lib/location';
 import { indexOnRoute, maxReachable, passedStops, type TrackAnchor } from '@/lib/ride-track';
@@ -155,7 +156,6 @@ export function RideView({ g, lang, hearing, speakAlerts, onEnd, onPad }: { g: G
                 <p className="ride-sub">
                   <LineBadge num={nextLegInfo.num} color={nextLegInfo.color} size="sm" /> {T('transferAt', { station: alight.name, line: nextLegInfo.lineName })}
                 </p>
-                <p className="ride-sub muted">{T('totalLeft', { n: totalLeft, station: withStation(lang, g.dest.name) })}</p>
               </>
             )}
           </>
@@ -169,7 +169,7 @@ export function RideView({ g, lang, hearing, speakAlerts, onEnd, onPad }: { g: G
         </div>
       </div>
 
-      <section className="card facts" style={{ paddingTop: 4, paddingBottom: 4 }}>
+      <section className="card facts" hidden={remaining === 0} style={{ paddingTop: 4, paddingBottom: 4 }}>
         {remaining > 0 && (
           <div className="fact">
             <Icon name="chevron" size={18} />
@@ -195,22 +195,20 @@ export function RideView({ g, lang, hearing, speakAlerts, onEnd, onPad }: { g: G
       </section>
 
       {remaining === 0 && nextLegInfo && (
-        <div className="card col">
-          <p style={{ fontWeight: 700 }}>{T('transferAt', { station: alight.name, line: nextLegInfo.lineName })}</p>
-          {/* 환승역에서는 휴대폰이 이용자가 어느 쪽을 보는지 모르므로 방면으로 안내하고, 그곳 기둥 QR을 찍게 한다 */}
-          <p style={{ fontWeight: 600 }}>
-            {nextLegInfo.loopDir
-              ? T(nextLegInfo.loopDir)
-              : T('trainTowards', { names: nextLegInfo.terminals.slice(0, 2).map((s) => s.name).join(', ') })}
-          </p>
-          <p className="muted small">{T('nextStop', { name: nextLegInfo.stations[1].name })}</p>
-          <div className="note">
-            <Icon name="qr" size={18} /> {T('transferRescan')}
+        <>
+          {/* 환승역: 갈아타는 곳까지 걸어가 그곳 기둥 QR을 찍으면 다음 방향이 나온다 (목적지는 기억해 둠) */}
+          <div className="card col xfer-now">
+            <p className="xfer-big">
+              <Icon name="qr" size={30} />
+              <span>{T('rescanShort')}</span>
+            </p>
+            <QrScanButton lang={lang} />
           </div>
-          <button className="btn primary block" onClick={nextLeg}>
-            <Icon name="train" /> {T('boardedNext')}
+          {/* QR이 없는 곳: 방면만 보고 타고 누르는 버튼 (작게) */}
+          <button className="btn block" onClick={nextLeg}>
+            <Icon name="train" /> {T('boardedNext')} · {trainText(nextLegInfo, lang)}
           </button>
-        </div>
+        </>
       )}
 
       {remaining > 0 && (
@@ -224,7 +222,7 @@ export function RideView({ g, lang, hearing, speakAlerts, onEnd, onPad }: { g: G
         </div>
       )}
 
-      <div className="note" style={{ fontWeight: 500 }} role="status">
+      <div className="note" style={{ fontWeight: 500 }} role="status" hidden={remaining === 0}>
         <Icon name={byLocation ? 'locate' : 'info'} size={18} />
         <span className="small">
           {byLocation ? T('trackGps') : T('trackTime')} {!canVibrate && <>{T('vibrateOff')}. </>}

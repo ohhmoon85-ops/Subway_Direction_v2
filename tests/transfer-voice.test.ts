@@ -26,7 +26,7 @@ describe('환승역 도착 음성', () => {
     expect(transferVoice(fr, 0, 'fr')).toBe('Changez de ligne. Shinbundang Line, Direction Sinsa.');
   });
 
-  it('서울역 4호선 기둥 → 강남: 사당에서 2호선 (2호선은 내선·외선으로)', () => {
+  it('서울역 4호선 기둥 → 강남: 사당에서 2호선 (순환선도 ○○ 방면)', () => {
     const g = buildGuide(SEED_SIGNS.find((s) => s.id === 'SEO-401-A')!, 'gangnam', SEED_SIGNS, 'ko')!;
     const v = transferVoice(g, 0, 'ko');
     expect(v).toBe('환승하세요. 2호선 강남 방면'); // 순환선도 "○○ 방면"으로

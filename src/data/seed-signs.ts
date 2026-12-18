@@ -118,6 +118,28 @@ export const SEED_SIGNS: Sign[] = [
       { side: 'right', lineId: 'BUSAN-2', nextStationId: 'busan-jeonpo' },
     ],
   },
+  // 매교 수인분당선: 왼쪽 = 수원시청(청량리 방면), 오른쪽 = 수원(인천 방면) — 수원 환승 시연용
+  {
+    ...base,
+    id: 'MG-SB01-A',
+    stationId: 'maegyo',
+    spot: spot({ ko: '수인분당선', en: 'Suin-Bundang Line', ja: '水仁盆唐線', zh: '水仁盆唐线', zhTW: '水仁盆唐線', es: 'Línea Suin-Bundang', fr: 'Ligne Suin-Bundang' }, 'stairs'),
+    mappings: [
+      { side: 'left', lineId: 'SUIN-BUNDANG', nextStationId: 'suwon-city-hall' },
+      { side: 'right', lineId: 'SUIN-BUNDANG', nextStationId: 'suwon' },
+    ],
+  },
+  // 수원 1호선: 왼쪽 = 화서(서울·소요산 방면), 오른쪽 = 세류(신창·서동탄 방면) — 환승역에서 다시 찍는 시연용
+  {
+    ...base,
+    id: 'SW-101-A',
+    stationId: 'suwon',
+    spot: spot(seoulLine(1), 'stairs'),
+    mappings: [
+      { side: 'left', lineId: '1', nextStationId: 'hwaseo' },
+      { side: 'right', lineId: '1', nextStationId: 'seryu' },
+    ],
+  },
   // 충무로 3·4호선 (초기 시연용)
   {
     ...base,

@@ -476,3 +476,32 @@ textarea.input { padding: 10px 14px; min-height: 80px; }
 /* "이 승강장이 아닙니다": 글씨는 카드 글자색 그대로(대비 확보), 경고 아이콘만 색 */
 :root:not(.hc) .dir.neutral .wrong-platform, .dir .wrong-platform { color: inherit; }
 .dir .wrong-platform svg { color: var(--warn); flex: none; }
+
+/* ── 50대 이상도 한눈에: 화살표·좌우 / 몇 번째 역 / 어디서 내리기 / (환승) 노선 */
+.dir.pillar { padding: 22px 20px 24px; }
+.side-row .side-xl { font-size: clamp(3.2em, 18vw, 5.2em); }
+.side-row .side-xl.long { font-size: clamp(2.3em, 12vw, 3.8em); }
+.side-row .side-xl.xlong { font-size: clamp(1.8em, 9vw, 3em); }
+.arrow-row { width: 40%; max-width: 180px; }
+.go-block { display: flex; flex-direction: column; gap: 4px; padding-top: 16px; border-top: 2px solid rgba(255, 255, 255, 0.35); }
+.dir.neutral .go-block { border-top-color: rgba(127, 127, 127, 0.35); }
+.go-nth { font-size: 2.3em; font-weight: 900; letter-spacing: -0.03em; line-height: 1.1; }
+.go-off { font-size: 1.6em; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; display: flex; flex-direction: column; }
+.go-off small { font-size: 0.6em; font-weight: 600; opacity: 0.85; }
+.go-xfer { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; padding: 10px 14px; border-radius: 14px; background: rgba(0, 0, 0, 0.2); font-size: 1.25em; font-weight: 800; }
+.dir.neutral .go-xfer { background: rgba(127, 127, 127, 0.18); }
+.go-xfer .line-badge, .xfer-big .line-badge { min-width: 30px; height: 30px; font-size: 0.8em; }
+.dir .wrong-platform { font-size: 1.5em; }
+.rescan-hint { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-radius: var(--radius); background: var(--surface); font-weight: 700; font-size: 1.1em; line-height: 1.35; }
+/* 환승역 도착 화면 */
+.xfer-now { gap: 8px; }
+.xfer-big { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 1.5em; font-weight: 900; letter-spacing: -0.02em; line-height: 1.25; }
+.xfer-sub { font-size: 1.15em; font-weight: 700; color: var(--ink-2); }
+.go-xfer .line-badge { flex: none; }
+.go-xfer span { flex: 1; min-width: 0; }
+.xfer-big .line-badge, .xfer-big svg { flex: none; }
+.xfer-big span { flex: 1; min-width: 0; }
+.qr-big { min-height: 64px; font-size: 1.2em; }
+.facts[hidden] { display: none; }
+
+.note[hidden] { display: none; }

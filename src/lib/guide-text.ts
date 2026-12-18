@@ -5,14 +5,15 @@ import type { GuideView, LegView } from './guide-view';
 import { joinNames, t, withStation } from './i18n';
 import type { Lang } from './types';
 
+/** "○○ 방면". 순환선(2호선)은 헷갈리는 내선·외선 대신 그 구간에서 내릴 역 방면으로 */
 export function towardsText(leg: LegView, lang: Lang): string {
-  if (leg.loopDir) return t(lang, leg.loopDir);
+  if (leg.loopDir) return t(lang, 'towards', { names: leg.stations.at(-1)!.name });
   if (leg.terminals.length === 0) return '';
   return t(lang, 'towards', { names: joinNames(lang, leg.terminals.slice(0, 3).map((s) => s.name)) });
 }
 
 export function trainText(leg: LegView, lang: Lang): string {
-  if (leg.loopDir) return t(lang, leg.loopDir);
+  if (leg.loopDir) return t(lang, 'trainTowards', { names: leg.stations.at(-1)!.name });
   return t(lang, 'trainTowards', { names: joinNames(lang, leg.terminals.slice(0, 2).map((s) => s.name)) });
 }
 
@@ -73,7 +74,6 @@ export function transferVoice(g: GuideView, legIdx: number, lang: Lang): string 
   const next = g.legs[legIdx + 1];
   if (!next) return '';
   const at = g.legs[legIdx].stations.at(-1)!;
-  // 순환선(2호선)은 "외선순환" 대신 그 구간에서 내릴 역 방면으로 ("2호선 강남 방면")
-  const dir = next.loopDir ? t(lang, 'towards', { names: next.stations.at(-1)!.name }) : towardsText(next, lang);
+  const dir = towardsText(next, lang).replace(/\s*[(（][^)）]*[)）]/g, '');
   return t(lang, 'transferVoice', { station: at.name, line: next.lineName, dir });
 }

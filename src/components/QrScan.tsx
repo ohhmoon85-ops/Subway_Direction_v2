@@ -68,6 +68,19 @@ export function QrCameraButton({ lang }: { lang: Lang }) {
   );
 }
 
+/** 큰 "QR 찍기" 버튼 하나 (설명 없이). 환승역 도착 화면에서 쓴다. */
+export function QrScanButton({ lang }: { lang: Lang }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button className="btn primary block qr-big" onClick={() => setOpen(true)}>
+        <Icon name="camera" size={26} /> {t(lang, 'scanQr')}
+      </button>
+      {open && <QrScanner lang={lang} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
 export function QrScanBox({ lang }: { lang: Lang }) {
   const [open, setOpen] = useState(false);
   return (
